@@ -3,11 +3,11 @@ import svg from "@poppanator/sveltekit-svg";
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
+import basicSsl from "@vitejs/plugin-basic-ssl";
 import { execSync } from "child_process";
 import { resolve } from "node:path";
 import { defineConfig, type PluginOption } from "vite";
 import wasm from "vite-plugin-wasm";
-import basicSsl from "@vitejs/plugin-basic-ssl";
 
 const pandocPath = (path: string) => resolve("node_modules/pandoc-wasm", path);
 
@@ -32,6 +32,9 @@ export default defineConfig(({ command }) => {
 			preprocess: vitePreprocess(),
 			adapter: adapter(),
 			paths: {
+				// the folder the site is served from, e.g. /chrysalis on GitHub Pages; empty for a domain root
+				base: (process.env.BASE_PATH ?? "").replace(/\/$/, "") as
+					"" | `/${string}`,
 				relative: false,
 			},
 		}),

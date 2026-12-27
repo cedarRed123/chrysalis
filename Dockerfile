@@ -2,31 +2,21 @@ FROM oven/bun AS builder
 
 WORKDIR /app
 
-ARG PUB_ENV
-ARG PUB_HOSTNAME
-ARG PUB_PLAUSIBLE_URL
-ARG PUB_VERTD_URL
-ARG PUB_DISABLE_ALL_EXTERNAL_REQUESTS
-ARG PUB_DONATION_URL
-ARG PUB_STRIPE_KEY
-ARG PUB_DISABLE_FAILURE_BLOCKS=false
+ARG PUB_ENV=production
+ARG PUB_WORKER_URL
+ARG PUB_DISABLE_FAILURE_BLOCKS=true
 
 ENV PUB_ENV=${PUB_ENV}
-ENV PUB_HOSTNAME=${PUB_HOSTNAME}
-ENV PUB_PLAUSIBLE_URL=${PUB_PLAUSIBLE_URL}
-ENV PUB_VERTD_URL=${PUB_VERTD_URL}
-ENV PUB_DISABLE_ALL_EXTERNAL_REQUESTS=${PUB_DISABLE_ALL_EXTERNAL_REQUESTS}
-ENV PUB_DONATION_URL=${PUB_DONATION_URL}
-ENV PUB_STRIPE_KEY=${PUB_STRIPE_KEY}
+ENV PUB_WORKER_URL=${PUB_WORKER_URL}
 ENV PUB_DISABLE_FAILURE_BLOCKS=${PUB_DISABLE_FAILURE_BLOCKS}
 
-COPY package.json ./
+COPY package.json bun.lock ./
 
 RUN apt-get update && \
 	apt-get install -y --no-install-recommends git && \
 	rm -rf /var/lib/apt/lists/*
 
-RUN bun install
+RUN bun install --frozen-lockfile
 
 COPY . ./
 
@@ -36,7 +26,13 @@ FROM nginx:stable-alpine
 
 EXPOSE 80/tcp
 
-COPY ./nginx/default.conf /etc/nginx/conf.d/default.conf
+# the worker to send conversions to; unused when built without PUB_WORKER_URL
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+ENV NGINX_ENVSUBST_FILTER=^(WORKER_|NGINX_LOCAL_RESOLVERS)
+ENV WORKER_ADDRESS=worker:8080
+ENV WORKER_TOKEN=
+
+COPY ./nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 COPY --from=builder /app/build /usr/share/nginx/html
 

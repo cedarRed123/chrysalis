@@ -168,7 +168,7 @@
 						} finally {
 							isClearingData = false;
 							setTimeout(() => {
-								window.location.href = "/";
+								window.location.href = resolve("/");
 							}, 1500);
 						}
 					},

@@ -76,11 +76,7 @@
 			"worker_timeout": "Le convertisseur de {type} prend plus de temps que prévu pour s'initialiser, veuillez patienter quelques instants de plus ou actualiser la page.",
 			"audio": "audio",
 			"doc": "document",
-			"image": "image",
-			"vertd": {
-				"server": "Que fais-tu ? Tu es censé exécuter sur le serveur vertd !",
-				"not_found": "Impossible de trouver l'instance vertd pour démarrer la conversion vidéo. Êtes-vous sûr que l'URL de l'instance est correctement définie ?"
-			}
+			"image": "image"
 		}
 	},
 	"settings": {
@@ -136,33 +132,6 @@
 				"format": "Format du nom de fichier",
 				"description": "Cela déterminera le nom du fichier lors du téléchargement, <b>sans inclure l'extension du fichier.</b> Vous pouvez mettre les modèles suivants dans le format, qui seront remplacés par les informations pertinentes: <b>%name%</b> pour le nom du fichier d'origine, <b>%extension%</b> pour l'extension du fichier d'origine et <b>%date%</b> pour une chaîne de date indiquant quand le fichier a été converti.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Conversion vidéo",
-			"status": "status:",
-			"loading": "Chargement...",
-			"available": "disponible, identifiant de validation {commitId}",
-			"unavailable": "indisponible (l'url est-elle correcte ?)",
-			"description": {
-				"main": "Le projet <code>vertd</code> est un serveur de wrapper utilisant FFmpeg. Il vous permet de convertir des vidéos grâce à l'interface web pratique de {app}'tout en exploitant la puissance de votre GPU pour une exécution rapide.",
-				"info": "Nous hébergeons une instance publique pour vous faciliter la tâche, mais il est assez facile d'héberger la vôtre sur votre PC ou votre serveur si vous savez ce que vous faites. Vous pouvez télécharger les binaires pour serveur [vertd_link]ici[/vertd_link] - le processus de mise en place deviendra plus facile à l'avenir, alors restez à l'écoute !"
-			},
-			"instance_url": "URL de l'instance",
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Très lent",
-					"slower": "Plus lent",
-					"slow": "Lent",
-					"medium": "Moyen",
-					"fast": "Rapide",
-					"ultra_fast": "Ultra Rapide"
-				},
-				"label": "Vitesse de conversion",
-				"description": "Ceci décrit le compromis entre vitesse et qualité. Des vitesses plus élevées entraîneront une qualité moindre, mais permettront d'effectuer le travail plus rapidement."
-			},
-			"instance": {
-				"url_placeholder": "Exemple: http://localhost:24153"
 			}
 		},
 		"privacy": {

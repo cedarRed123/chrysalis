@@ -6,6 +6,9 @@
 	import { quintOut } from "svelte/easing";
 	import { fade } from "#lib/util/animation";
 	import { Tween } from "svelte/motion";
+	import { appPath } from "#lib/util/base";
+
+	const path = $derived(appPath(page.url.pathname));
 
 	const colors: {
 		matcher: (path: string) => boolean;
@@ -45,7 +48,7 @@
 	]);
 
 	const color = $derived(
-		Object.values(colors).find((p) => p.matcher(page.url.pathname)) || {
+		Object.values(colors).find((p) => p.matcher(path)) || {
 			matcher: () => false,
 			color: "transparent",
 			at: 0,
@@ -68,7 +71,7 @@
 	);
 </script>
 
-{#if page.url.pathname === "/"}
+{#if path === "/"}
 	<div
 		class="fixed left-0 top-0 -z-30 flex h-screen w-screen items-center justify-center overflow-hidden"
 		transition:fade={{
@@ -90,7 +93,7 @@
 	style:transition="background-color {duration}ms {transition}"
 ></div>
 
-{#if page.url.pathname === "/convert/" && files.files.length === 1}
+{#if path === "/convert/" && files.files.length === 1}
 	{@const bgMask =
 		"linear-gradient(to top, transparent 5%, rgba(0, 0, 0, 0.5) 100%)"}
 	<div
@@ -116,7 +119,7 @@
 			easing: quintOut,
 		}}
 	></div>
-{:else if (page.url.pathname === "/convert/" || page.url.pathname === "/jpegify/") && $showGradient}
+{:else if (path === "/convert/" || path === "/jpegify/") && $showGradient}
 	{#key $gradientColor}
 		<div
 			id="gradient-bg"
@@ -128,7 +131,7 @@
 			}}
 		></div>
 	{/key}
-{:else if page.url.pathname === "/convert/" && files.files.length === 1 && files.files[0].blobUrl}
+{:else if path === "/convert/" && files.files.length === 1 && files.files[0].blobUrl}
 	<div
 		class="fixed w-screen h-screen opacity-75 overflow-hidden top-0 left-0 -z-50 pointer-events-none grid grid-cols-1 grid-rows-1 scale-105"
 	>
@@ -150,7 +153,7 @@
 			></div>
 		</div>
 	</div>
-{:else if page.url.pathname === "/settings/"}
+{:else if path === "/settings/"}
 	<div
 		id="gradient-bg"
 		class="fixed top-0 left-0 w-screen h-screen -z-40 pointer-events-none"
@@ -160,7 +163,7 @@
 			easing: quintOut,
 		}}
 	></div>
-{:else if page.url.pathname === "/about/"}
+{:else if path === "/about/"}
 	<div
 		id="gradient-bg"
 		class="fixed top-0 left-0 w-screen h-screen -z-40 pointer-events-none"

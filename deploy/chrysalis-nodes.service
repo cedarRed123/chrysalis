@@ -1,0 +1,7 @@
+[Unit]
+Description=Chrysalis worker node settings
+
+[Service]
+# optional overrides, see README.md
+EnvironmentFile=-/etc/chrysalis/nodes.env
+ExecStart=/usr/local/sbin/chrysalis-nodes

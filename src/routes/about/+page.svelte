@@ -2,6 +2,7 @@
 	import * as About from "#lib/sections/about";
 	import { InfoIcon } from "@lucide/svelte";
 	import avatarNullptr from "#lib/assets/avatars/nullptr.jpg";
+	import avatarEva from "#lib/assets/avatars/eva.jpg";
 	import avatarLiam from "#lib/assets/avatars/liam.jpg";
 	import avatarJovannMC from "#lib/assets/avatars/jovannmc.jpg";
 	import avatarRealmy from "#lib/assets/avatars/realmy.jpg";
@@ -31,7 +32,7 @@
 			name: "Eva",
 			github: "https://eva.pink",
 			role: m["about.credits.roles.eva"](),
-			avatar: "https://avatars.githubusercontent.com/u/110857998?v=4", //// wanted to keep pfp up-to-date
+			avatar: avatarEva,
 		},
 		{
 			name: "Liam",

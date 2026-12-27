@@ -7,19 +7,12 @@ import {
 } from "#lib/converters";
 import type { Converter } from "#lib/converters/converter.svelte";
 import { priorityFor } from "#lib/converters/priority";
-import { vertdFetch } from "#lib/converters/vertd/vertd.svelte";
 import { m } from "#lib/paraglide/messages";
 import { baseLocale, setLocale } from "#lib/paraglide/runtime";
 import { VertFile } from "#lib/types";
-import {
-	conversionConcurrency,
-	DEFAULT_FILENAME_FORMAT,
-	GB,
-} from "#lib/util/consts";
+import { conversionConcurrency, GB } from "#lib/util/consts";
 import { formatError } from "#lib/util/error";
-import { formatFilename } from "#lib/util/file";
 import { error, log } from "#lib/util/logger.svelte";
-import { readSettings } from "#lib/util/settings";
 import { ToastManager } from "#lib/util/toast.svelte";
 import { browser } from "$app/env";
 import { parseBlob, selectCover } from "music-metadata";
@@ -133,9 +126,7 @@ class Files {
 
 		const sequenceMode = file.conversionSettings.imageSequence === true;
 		const candidates = sequenceMode
-			? converters.filter(
-					(c) => c.name === "ffmpeg-video" || c.name === "vertd",
-				)
+			? converters.filter((c) => c.name === "ffmpeg-video")
 			: converters;
 
 		file.converters = candidates;
@@ -144,11 +135,7 @@ class Files {
 		if (current && candidates.some((c) => c.name === current)) return;
 
 		const fallback = sequenceMode
-			? !file.isLarge() &&
-				candidates.some((c) => c.name === "ffmpeg-video")
-				? "ffmpeg-video"
-				: (candidates.find((c) => c.name === "vertd")?.name ??
-					candidates[0]?.name)
+			? candidates[0]?.name
 			: ([...candidates].sort(
 					(a, b) =>
 						priorityFor(
@@ -334,8 +321,7 @@ class Files {
 			);
 
 			if (sequenceKind === "dash") {
-				await this._handleDashZip(input);
-				return;
+				throw new Error("DASH video segments are not supported");
 			}
 
 			if (sequenceKind === "frameSequence")
@@ -388,9 +374,7 @@ class Files {
 					vf.sequenceKind === "frameSequence"
 						? vf.conversionSettings.imageSequence
 							? converters.filter(
-									(c) =>
-										c.name === "ffmpeg-video" ||
-										c.name === "vertd",
+									(c) => c.name === "ffmpeg-video",
 								)
 							: converters
 						: converters.filter((c) => c.name === mainConverter);
@@ -404,15 +388,7 @@ class Files {
 					vf.sequenceKind === "frameSequence" &&
 					vf.conversionSettings.imageSequence
 				) {
-					// sequence mode prefers local ffmpeg, then falls back to vertd
-					const has = (name: string) =>
-						vf.converters.some((c) => c.name === name);
-					defaultConverter =
-						!vf.isLarge() && has("ffmpeg-video")
-							? "ffmpeg-video"
-							: has("vertd")
-								? "vertd"
-								: vf.converters[0].name;
+					defaultConverter = vf.converters[0].name;
 				} else {
 					// pick first inner format (if multiple) for priority check, since all files should be compatible with the same converter
 					const inner = vf.archiveFormats?.[0] ?? vf.from;
@@ -457,44 +433,6 @@ class Files {
 			error(["files"], `error processing zip file: ${e}`);
 			throw e;
 		}
-	}
-
-	private async _handleDashZip(input: VertFile): Promise<void> {
-		const vertd = converters.find((c) => c.name === "vertd");
-		if (!vertd) {
-			throw new Error(
-				"DASH media sequences require the vertd server, which is unavailable",
-			);
-		}
-
-		input.sequenceKind = "dash";
-		input.archiveFormats = [input.from];
-		input.converters = [vertd];
-		input.conversionSettings = {
-			...input.conversionSettings,
-			converter: "vertd",
-			imageSequence: true,
-		};
-
-		this.files.push(input);
-		this._addThumbnail(input);
-		this.preloadConverters(input);
-
-		log(["files"], `detected dash media sequence in ${input.name}`);
-		ToastManager.add({
-			type: "success",
-			message: m["convert.archive_file.detected"]({
-				type: m["convert.archive_file.video"](),
-				filename: input.name,
-			}),
-		});
-		ToastManager.add({
-			type: "success",
-			message: m["convert.archive_file.detected_sequence"]({
-				sequence: m["convert.archive_file.sequence_dash"](),
-				filename: input.name,
-			}),
-		});
 	}
 
 	private async _add(file: VertFile | File) {
@@ -741,6 +679,14 @@ class Files {
 				filename = `${nameWithoutExt} (${i + 1})${ext}`;
 			}
 
+			if (result.parts) {
+				for (const part of result.parts) {
+					totalSize += part.size;
+					dlFiles.push({ name: part.name, file: part });
+				}
+				continue;
+			}
+
 			totalSize += result.file.size;
 			dlFiles.push({
 				name: filename,
@@ -749,35 +695,16 @@ class Files {
 			});
 		}
 
-		const size = (totalSize / (1024 * 1024)).toFixed(2);
-		const shareFiles = dlFiles.map(
-			(f) => new File([f.file], f.name, { type: f.file.type }),
-		);
-		// iOS Safari ignores repeated download clicks and opens a preview instead,
-		// so on devices that can share files, hand them all to the share sheet.
-		if (shareFiles.length > 1 && navigator.canShare?.({ files: shareFiles })) {
-			try {
-				await navigator.share({ files: shareFiles, title: "Chrysalis" });
-				return;
-			} catch (err) {
-				if (err instanceof DOMException && err.name === "AbortError") return;
-			}
-		}
 		log(
 			["files"],
-			`downloading ${shareFiles.length} files separately (size: ${size}MB)...`,
+			`saving ${dlFiles.length} files (${(totalSize / 1_000_000).toFixed(2)} MB)`,
 		);
-		for (const f of shareFiles) {
-			const url = URL.createObjectURL(f);
-			const a = document.createElement("a");
-			a.href = url;
-			a.download = f.name;
-			document.body.appendChild(a);
-			a.click();
-			a.remove();
-			setTimeout(() => URL.revokeObjectURL(url), 4000);
-			await new Promise((r) => setTimeout(r, 300));
-		}
+		const { saveFiles } = await import("#lib/util/file");
+		await saveFiles(
+			dlFiles.map(
+				(f) => new File([f.file], f.name, { type: f.file.type }),
+			),
+		);
 	}
 }
 
@@ -810,7 +737,6 @@ export const showGradient = writable(true);
 export const gradientColor = writable("");
 export const goingLeft = writable(false);
 export const dropping = writable(false);
-export const vertdLoaded = writable(false);
 export const dropdownStates = writable<Record<string, string>>({});
 export const fileSettings = $state(writable<VertFile | undefined | null>(null)); // undefined = all files, null = hidden
 
@@ -971,26 +897,3 @@ export const getMaxArrayBufferSize = (): number => {
 };
 
 export const MAX_ARRAY_BUFFER_SIZE = getMaxArrayBufferSize();
-
-export const getVertdLimit = async (
-	baseUrl?: string,
-): Promise<number | null> => {
-	try {
-		const limit = await vertdFetch(
-			"/api/size_limit",
-			{
-				method: "GET",
-			},
-			undefined,
-			baseUrl,
-		);
-		const parsed = Number(limit);
-		if (!Number.isFinite(parsed) || parsed <= 0) return null;
-
-		log(["vertd"], `fetched vertd size limit: ${parsed} bytes`);
-		return parsed;
-	} catch (e) {
-		error(["vertd"], `failed to fetch vertd size limit: ${e}`);
-		return null;
-	}
-};

@@ -1,8 +1,8 @@
-## Deploying VERT on Vercel
+## Deploying Chrysalis on Vercel
 
 ### 1. Click the Vercel Deploy Button
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/VERT-sh/VERT&project-name=VERT&repository-name=VERT)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/cedarRed123/chrysalis&project-name=chrysalis&repository-name=chrysalis)
 
 ### 2. Configure build settings
 
@@ -15,16 +15,11 @@
 
 ### 3. Set environment variables
 
-| Variable                            | Example Value                   | Description |
-|-------------------------------------|---------------------------------|------------|
-| `PUB_ENV`                           | `production`                    | Application environment (required for SvelteKit static build) |
-| `PUB_HOSTNAME`                      | `vert.sh`                       | Hostname for analytics tracking |
-| `PUB_PLAUSIBLE_URL`                 | `https://plausible.example.com` | Plausible Analytics URL (leave empty to disable) |
-| `PUB_VERTD_URL`                     | `https://vertd.vert.sh`         | VERT daemon for video conversion |
-| `PUB_DISABLE_ALL_EXTERNAL_REQUESTS` | `false`                         | Set `true` to block all external requests |
-| `PUB_DISABLE_FAILURE_BLOCKS`        | `false`                         | Set `true` to prevent blocking on repeated video conversion failures |
-| `PUB_DONATION_URL`                  | `https://donations.vert.sh`     | Stripe donation URL |
-| `PUB_STRIPE_KEY`                    | ``                              | Stripe public key |
+| Variable                            | Example value | Description |
+|-------------------------------------|---------------|-------------|
+| `PUB_ENV`                           | `production`  | Application environment |
+| `PUB_DISABLE_FAILURE_BLOCKS`        | `false`       | `true` never blocks a video after repeated failures |
+| `PUB_WORKER_URL`                    | *(empty)*     | Vercel can't run the worker, so conversions happen in the browser |
 
 ### 4. Deploy
 

@@ -2,7 +2,6 @@
 	import Uploader from "#lib/components/functional/Uploader.svelte";
 	import Tooltip from "#lib/components/visual/Tooltip.svelte";
 	import { converters, categoryStatus } from "#lib/converters";
-	import { vertdLoaded } from "#lib/store/index.svelte";
 	import clsx from "clsx";
 	import {
 		AudioLinesIcon,
@@ -18,11 +17,7 @@
 	import { onMount } from "svelte";
 	import type { WorkerStatus } from "#lib/converters/converter.svelte";
 	import { sanitize } from "#lib/store/index.svelte";
-	import {
-		APP_NAME,
-		DISABLE_ALL_EXTERNAL_REQUESTS,
-		GITHUB_URL_SOURCE,
-	} from "#lib/util/consts";
+	import { APP_NAME } from "#lib/util/consts";
 
 	const getSupportedFormats = (name: string) =>
 		converters
@@ -36,14 +31,70 @@
 	// Extension lists for the Audio and Video cards. The ffmpeg audio converter also lists
 	// video containers, so Audio keeps only audio extensions.
 	const AUDIO_EXTENSIONS = new Set([
-		"aac", "ac3", "aif", "aifc", "aiff", "alac", "amr", "ape", "au", "caf",
-		"dff", "dsd", "dsf", "flac", "m4a", "m4b", "mogg", "mp1", "mp2", "mp3",
-		"mpc", "mqa", "oga", "ogg", "opus", "qoa", "raw", "tta", "voc", "wav", "wma",
+		"aac",
+		"ac3",
+		"aif",
+		"aifc",
+		"aiff",
+		"alac",
+		"amr",
+		"ape",
+		"au",
+		"caf",
+		"dff",
+		"dsd",
+		"dsf",
+		"flac",
+		"m4a",
+		"m4b",
+		"mogg",
+		"mp1",
+		"mp2",
+		"mp3",
+		"mpc",
+		"mqa",
+		"oga",
+		"ogg",
+		"opus",
+		"qoa",
+		"raw",
+		"tta",
+		"voc",
+		"wav",
+		"wma",
 	]);
 	const VIDEO_EXTENSIONS = new Set([
-		"mp4", "m4v", "mkv", "webm", "mov", "f4v", "3gp", "3g2", "mts", "m2ts", "ts",
-		"avi", "wmv", "flv", "vob", "mpg", "mpeg", "mxf", "ogv", "ogx", "gxf",
-		"asf", "divx", "swf", "amv", "nut", "ivf", "y4m", "h264", "gif", "apng",
+		"mp4",
+		"m4v",
+		"mkv",
+		"webm",
+		"mov",
+		"f4v",
+		"3gp",
+		"3g2",
+		"mts",
+		"m2ts",
+		"ts",
+		"avi",
+		"wmv",
+		"flv",
+		"vob",
+		"mpg",
+		"mpeg",
+		"mxf",
+		"ogv",
+		"ogx",
+		"gxf",
+		"asf",
+		"divx",
+		"swf",
+		"amv",
+		"nut",
+		"ivf",
+		"y4m",
+		"h264",
+		"gif",
+		"apng",
 	]);
 
 	const formatsFor = (names: string[], keep: Set<string>) =>
@@ -112,26 +163,13 @@
 			},
 		};
 
-		// Video is always shown. VERT's vertd server is only listed when external requests are on.
-		const videoConverters = DISABLE_ALL_EXTERNAL_REQUESTS
-			? ["mediabunny", "ffmpeg-video", "worker"]
-			: ["mediabunny", "ffmpeg-video", "worker", "vertd"];
-		const mediabunnyAvailable = converters
-			.find((c) => c.name === "mediabunny")
-			?.isAvailable();
-		const vertdReady = !DISABLE_ALL_EXTERNAL_REQUESTS && $vertdLoaded === true;
-		const videoStatus =
-			vertdReady && mediabunnyAvailable
-				? "ready"
-				: vertdReady || mediabunnyAvailable
-					? "partially-ready"
-					: "error";
+		const videoConverters = ["mediabunny", "ffmpeg-video", "worker"];
 
 		output.Video = {
 			formats: formatsFor(videoConverters, VIDEO_EXTENSIONS),
 			icon: FilmIcon,
 			title: m["upload.cards.video"](),
-			status: videoStatus as WorkerStatus,
+			status: categoryStatus("video"),
 		};
 
 		return output;
@@ -261,45 +299,14 @@
 									class="relative flex h-[12.25rem] flex-col gap-4"
 									bind:this={scrollContainers[i]}
 								>
-									{#if key === "Video"}
-										<p
-											class="tems-center flex justify-center gap-2"
-										>
-											<CheckIcon size="20" />
-											<Tooltip
-												text={m[
-													"upload.tooltip.video_server_processing"
-												]({ app: APP_NAME })}
-											>
-												<span>
-													<a
-														href="{GITHUB_URL_SOURCE}/blob/main/docs/VIDEO_CONVERSION.md"
-														target="_blank"
-														rel="external noopener noreferrer"
-													>
-														{m[
-															"upload.cards.video_server_processing"
-														]()}
-													</a>
-													<span
-														class="-ml-0.5 text-red-500"
-														>*</span
-													>
-												</span>
-											</Tooltip>
-										</p>
-									{:else}
-										<p
-											class="tems-center flex justify-center gap-2"
-										>
-											<CheckIcon size="20" />
-											{key === "Documents"
-												? m[
-														"upload.cards.video_server_processing"
-													]()
-												: m["upload.cards.local_supported"]()}
-										</p>
-									{/if}
+									<p
+										class="flex items-center justify-center gap-2"
+									>
+										<CheckIcon size="20" />
+										{m[
+											"upload.cards.video_server_processing"
+										]()}
+									</p>
 									<p>
 										{@html sanitize(
 											m["upload.cards.status.text"]({

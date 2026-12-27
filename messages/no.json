@@ -58,12 +58,6 @@
 			"extract_error": "Feil ved utpakking av {filename}: {error}"
 		},
 		"large_file_warning": "På grunn av begrensninger i nettleser/enhet er konvertering fra video til lyd deaktivert for denne filen fordi den er større enn {limit}GB. Vi anbefaler å bruke Firefox eller Safari for filer av denne størrelsen, da de har færre begrensninger.",
-		"external_warning": {
-			"title": "Advarsel om ekstern server",
-			"text": "Hvis du velger å konvertere til et videoformat, vil disse filene bli lastet opp til en ekstern server for konvertering. Vil du fortsette?",
-			"yes": "Ja",
-			"no": "Nei"
-		},
 		"panel": {
 			"convert_all": "Konverter alle",
 			"download_all": "Last ned alle",
@@ -98,30 +92,7 @@
 			"worker_timeout": "{type}-konverteren tar lengre tid enn forventet å initialisere, vennligst vent litt til eller oppdater siden.",
 			"audio": "lyd",
 			"doc": "dokument",
-			"image": "bilde",
-			"vertd": {
-				"server": "hva gjør du..? du skal kjøre vertd-serveren!",
-				"details": {
-					"view": "Vis feildetaljer",
-					"body": "Hvis du trykker send, <b>vil videoen din også bli vedlagt</b> sammen med feilloggen som alltid rapporteres til oss for gjennomgang. Følgende informasjon er loggen vi automatisk mottar:",
-					"footer": "Denne informasjonen brukes kun til feilsøking og vil aldri bli delt. Se vår [privacy_link]personvernerklæring[/privacy_link] for mer informasjon.",
-					"job_id": "<b>Jobb-ID:</b> {jobId}",
-					"from": "<b>Fra format:</b> {from}",
-					"to": "<b>Til format:</b> {to}",
-					"error_message": "<b>Feilmelding:</b> [view_link]Vis feillogger[/view_link]",
-					"close": "Lukk"
-				},
-				"generic": {
-					"title": "Feil ved videokonvertering",
-					"view": "Vis feildetaljer",
-					"body": "En feil oppstod under konvertering av videoen din. Vil du sende denne videoen til utviklerne for å hjelpe med å fikse feilen? Kun videofilen din vil bli sendt. Ingen identifiserende informasjon lastes opp.",
-					"yes": "Send video",
-					"no": "Ikke send"
-				},
-				"failed_to_keep": "Kunne ikke beholde videoen på serveren: {error}",
-				"ratelimit": "Videoen din, '{filename}', har feilet å konvertere flere ganger. For å forhindre overbelastning av serveren er videre konverteringsforsøk for denne filen midlertidig blokkert. Prøv igjen senere.",
-				"not_found": "Kunne ikke finne vertd-instansen for å starte videokonvertering. Er du sikker på at instans-URL-en er satt riktig?"
-			}
+			"image": "bilde"
 		},
 		"settings": {
 			"audio": {
@@ -184,35 +155,6 @@
 				"format": "Filnavnformat",
 				"description": "Dette bestemmer navnet på filen ved nedlasting, <b>uten filendelsen.</b> Du kan bruke følgende maler i formatet, som vil bli erstattet med relevant informasjon: <b>%name%</b> for det opprinnelige filnavnet, <b>%extension%</b> for den opprinnelige filendelsen, og <b>%date%</b> for en dato når filen ble konvertert.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Videokonvertering",
-			"status": "status:",
-			"loading": "laster...",
-			"available": "tilgjengelig, commit id {commitId}",
-			"unavailable": "utilgjengelig (er url-en riktig?)",
-			"description": "<code>vertd</code>-prosjektet er en server-wrapper for FFmpeg. Dette lar deg konvertere videoer gjennom VERTs webgrensesnitt, samtidig som du kan bruke kraften til GPU-en din for å gjøre det så raskt som mulig.",
-			"hosting_info": "Vi hoster en offentlig instans for din bekvemmelighet, men det er ganske enkelt å hoste din egen på PC-en eller serveren din hvis du vet hva du gjør. Du kan laste ned server-binærfiler [vertd_link]her[/vertd_link] - prosessen med å sette dette opp vil bli enklere i fremtiden, så følg med!",
-			"instance": {
-				"label": "Instans",
-				"url_placeholder": "Eksempel: http://localhost:24153",
-				"auto": "Auto (anbefalt)",
-				"eu": "Falkenstein, Tyskland",
-				"us": "Washington, USA",
-				"custom": "Egendefinert"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Veldig treg",
-					"slower": "Tregere",
-					"slow": "Treg",
-					"medium": "Middels",
-					"fast": "Rask",
-					"ultra_fast": "Ekstremt rask"
-				},
-				"label": "Konverteringshastighet",
-				"description": "Dette beskriver avveiningen mellom hastighet og kvalitet. Raskere hastigheter gir lavere kvalitet, men får jobben gjort raskere."
 			}
 		},
 		"privacy": {

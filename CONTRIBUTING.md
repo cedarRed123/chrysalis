@@ -1,4 +1,6 @@
-# Contributing to VERT
+# Contributing
+
+This fork takes changes at [cedarRed123/chrysalis](https://github.com/cedarRed123/chrysalis). The guide below is VERT's own, for changes to the original project.
 
 Thank you for taking your time to contribute to the `VERT-sh/VERT` repository! VERT uses many other FOSS projects and would not exist without the open source community <3
 

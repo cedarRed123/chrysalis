@@ -1,0 +1,8 @@
+[Unit]
+Description=Chrysalis worker node settings (starts on demand)
+
+[Socket]
+ListenStream=127.0.0.1:8479
+
+[Install]
+WantedBy=sockets.target

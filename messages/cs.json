@@ -58,12 +58,6 @@
 			"extract_error": "Chyba při rozbalování {filename}: {error}"
 		},
 		"large_file_warning": "Kvůli omezením prohlížeče/zařízení je konverze videa na audio pro tento soubor zakázána, protože je větší než {limit} GB. Doporučujeme použít Firefox nebo Safari pro soubory této velikosti, které mají méně omezení.",
-		"external_warning": {
-			"title": "Upozornění na externí server",
-			"text": "Pokud se rozhodnete konvertovat do video formátu, tyto soubory budou nahrány na externí server ke konverzi. Chcete pokračovat?",
-			"yes": "Ano",
-			"no": "Ne"
-		},
 		"panel": {
 			"convert_all": "Konvertovat vše",
 			"download_all": "Stáhnout vše",
@@ -98,30 +92,7 @@
 			"worker_timeout": "Inicializace konvertoru {type} trvá déle než obvykle, počkejte prosím ještě chvíli nebo obnovte stránku.",
 			"audio": "audia",
 			"doc": "dokumentů",
-			"image": "obrázků",
-			"vertd": {
-				"server": "co to děláte...? měli byste spustit vertd server!",
-				"details": {
-					"view": "Zobrazit podrobnosti chyby",
-					"body": "Pokud stisknete odeslat, <b>vaše video bude také připojeno</b> spolu s protokolem chyb, který je nám vždy hlášen ke kontrole. Následující informace jsou protokol, který automaticky obdržíme:",
-					"footer": "Tyto informace budou použity pouze pro účely řešení problémů a nebudou nikdy sdíleny. Prohlédněte si naše [privacy_link]zásady ochrany osobních údajů[/privacy_link] pro více informací.",
-					"job_id": "<b>ID úlohy:</b> {jobId}",
-					"from": "<b>Z formátu:</b> {from}",
-					"to": "<b>Do formátu:</b> {to}",
-					"error_message": "<b>Chybová zpráva:</b> [view_link]Zobrazit protokol chyb[/view_link]",
-					"close": "Zavřít"
-				},
-				"generic": {
-					"view": "Zobrazit podrobnosti chyby",
-					"body": "Při pokusu o konverzi vašeho videa došlo k chybě. Chcete odeslat toto video vývojářům, abyste pomohli opravit tuto chybu? Bude odeslán pouze váš video soubor. Žádné identifikátory nebudou nahrány.",
-					"title": "Chyba při konverzi videa",
-					"yes": "Odeslat video",
-					"no": "Neposílat"
-				},
-				"failed_to_keep": "Selhalo uchování videa na serveru: {error}",
-				"ratelimit": "Vaše video '{filename}' se nepodařilo konvertovat několikrát. Aby nedošlo k přetížení serveru, další pokusy o konverzi tohoto souboru byly dočasně zablokovány. Zkuste to prosím později.",
-				"not_found": "Nelze najít instanci vertd pro zahájení konverze videa. Jste si jisti, že je URL instance nastavena správně?"
-			}
+			"image": "obrázků"
 		}
 	},
 	"settings": {
@@ -177,37 +148,6 @@
 				"format": "Formát názvu souboru",
 				"description": "Toto určí název souboru při stažení, <b>bez přípony souboru.</b> Do formátu můžete vložit následující šablony, které budou nahrazeny příslušnými informacemi: <b>%name%</b> pro původní název souboru, <b>%extension%</b> pro původní příponu souboru a <b>%date%</b> pro datum, kdy byl soubor konvertován.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Konverze videa",
-			"status": "stav:",
-			"loading": "načítání...",
-			"available": "dostupné, commit id {commitId}",
-			"unavailable": "nedostupné (je URL správná?)",
-			"description": {
-				"main": "Projekt <code>vertd</code> je serverový obal pro FFmpeg. To vám umožňuje konvertovat videa prostřednictvím pohodlného webového rozhraní {app} a zároveň využívat sílu vašeho GPU, abyste to udělali co nejrychleji.",
-				"info": "Pro vaše pohodlí hostujeme veřejnou instanci, ale pokud víte, co děláte, je docela snadné si ji hostovat sami na vašem PC nebo serveru. Serverové binárky si můžete stáhnout [vertd_link]zde[/vertd_link] - proces nastavení bude v budoucnu jednodušší, takže zůstaňte naladěni!"
-			},
-			"instance": {
-				"custom": "Vlastní",
-				"label": "Instance",
-				"url_placeholder": "Příklad: http://localhost:24153",
-				"auto": "Automaticky (doporučeno)",
-				"eu": "Falkenstein, Německo",
-				"us": "Washington, USA"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Velmi pomalá",
-					"slower": "Pomalejší",
-					"slow": "Pomalá",
-					"medium": "Střední",
-					"fast": "Rychlá",
-					"ultra_fast": "Ultra rychlá"
-				},
-				"label": "Rychlost konverze",
-				"description": "Toto popisuje kompromis mezi rychlostí a kvalitou. Vyšší rychlosti povedou k nižší kvalitě, ale práci udělají rychleji."
 			}
 		},
 		"privacy": {

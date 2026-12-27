@@ -1,4 +1,4 @@
-import type { ConversionSpeed } from "#lib/converters/vertd/vertd.svelte";
+import type { ConversionSpeed } from "#lib/converters/video-formats";
 import { m } from "#lib/paraglide/messages";
 import { Settings } from "#lib/sections/settings/index.svelte";
 import { VertFile } from "#lib/types";
@@ -13,7 +13,7 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { codecOptions, filterCommonCodecs } from "../../codec-labels";
 import { FormatInfo, formatDuration } from "../../converter.svelte";
 import { applyPriorities } from "../../priority";
-import { videoFormats } from "../../vertd/vertd.svelte";
+import { videoFormats } from "../../video-formats";
 import { BaseFFmpegConverter } from "../ffmpeg.base.svelte";
 import {
 	animatedImageFormats,
@@ -612,7 +612,13 @@ export class FFmpegVideoConverter extends BaseFFmpegConverter {
 				Number(settings.ffmpegVideoSpeed ?? 2),
 			);
 			result.push(
-				...speedArgs(level, videoEncoder, toFormat, videoBitrate, useCrf),
+				...speedArgs(
+					level,
+					videoEncoder,
+					toFormat,
+					videoBitrate,
+					useCrf,
+				),
 			);
 		}
 

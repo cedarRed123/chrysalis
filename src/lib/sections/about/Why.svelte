@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from "#lib/util/base";
 	import Panel from "#lib/components/visual/Panel.svelte";
 	import { MessageCircleQuestionMarkIcon } from "@lucide/svelte";
 	import { m } from "#lib/paraglide/messages";
@@ -18,7 +19,7 @@
 			link(
 				["privacy_link"],
 				m["about.why.description"]({ app: APP_NAME }),
-				["/privacy"],
+				[`${base}/privacy`],
 			),
 		)}
 	</p>

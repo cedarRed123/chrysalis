@@ -7,7 +7,6 @@
 		CpuIcon,
 		DatabaseIcon,
 		DownloadIcon,
-		ExternalLinkIcon,
 		HardDriveIcon,
 		InfoIcon,
 		MonitorSmartphoneIcon,
@@ -27,7 +26,7 @@
 	import { effects } from "#lib/store/index.svelte";
 	import { ToastManager } from "#lib/util/toast.svelte";
 	import { swManager, type CacheInfo } from "#lib/util/sw";
-	import { APP_NAME, DISABLE_ALL_EXTERNAL_REQUESTS } from "#lib/util/consts";
+	import { APP_NAME } from "#lib/util/consts";
 	import {
 		buildReport,
 		downloadText,
@@ -368,13 +367,6 @@
 							TerminalIcon,
 							m["settings.debug.system.environment"](),
 							PUB_ENV,
-						)}
-						{@render infoRow(
-							ExternalLinkIcon,
-							m["settings.debug.system.external_requests"](),
-							DISABLE_ALL_EXTERNAL_REQUESTS
-								? m["settings.debug.system.disabled"]()
-								: m["settings.debug.system.enabled"](),
 						)}
 					</div>
 

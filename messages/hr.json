@@ -76,11 +76,7 @@
 			"worker_timeout": "{type} pretvaraču treba duže nego očekivano da se inicijalizira, molimo još malo pričekajte ili osvježite stranicu.",
 			"audio": "audio",
 			"doc": "dokument",
-			"image": "slika",
-			"vertd": {
-				"server": "Sunce ti žarko, što ti radiš!? Moraš pokrenuti vertd server!",
-				"not_found": "Nismo mogli pronači vertd da započnemo pretvaranje. Jeste li sigurni da je URL točno postavljen?"
-			}
+			"image": "slika"
 		}
 	},
 	"settings": {
@@ -133,33 +129,6 @@
 				"format": "Način imenovanja datoteke",
 				"description": "Ovo će odrediti ime datoteke pri preuzimanju, <b>ali ne i nastavak.</b> Možete staviti navedene prijedloge u način imenovanja, koji će biti zamijenjeni sa relevatnim informacijama: <b>%name%</b> za originalni naziv datoteke, <b>%extension%</b> za originalni nastavak, i <b>%date%</b> za datum kada je datoteka bila pretvorena.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Pretvaranje videozapisa",
-			"status": "status:",
-			"loading": "učitavanje...",
-			"available": "dostupno, commit id {commitId}",
-			"unavailable": "nedostupno (Je li URL točan?)",
-			"description": {
-				"main": "<code>vertd</code> projekt je serverski omot za FFmpeg. Ovo omogućuje da pretvarate videozapise sa lakoćom {app}ovog web sučelja, dok još uvijek možete iskoristiti snagu vašeg GPU da odradi što brže moguće.",
-				"info": "Mi držimo javnu instancu za Vašu lakoću, ali je veoma lako hostati na Vašem računalu ili serveru ako znate što radite. Možete preuzeti serverske programe [vertd_link]ovdje[/vertd_link] - Proces namještanja će biti lakši u budućnosti, pa njuškajte malo za nove vijesti!"
-			},
-			"instance_url": "URL instance",
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Jako Sporo",
-					"slower": "Sporije",
-					"slow": "Sporo",
-					"medium": "Umjereno",
-					"fast": "Brzo",
-					"ultra_fast": "Veoma Brzo"
-				},
-				"label": "Brzina pretvaranja",
-				"description": "Ovo opisuje kompromis između brzine i kvalitete. Većom brzinom će izaći manja kvaliteta, ali će se posao brže odraditi."
-			},
-			"instance": {
-				"url_placeholder": "Na primjer: http://localhost:24153"
 			}
 		},
 		"privacy": {

@@ -92,3 +92,30 @@ export const formatBytes = (bytes: number): string => {
 
 	return `${value.toFixed(value >= 100 ? 0 : value >= 10 ? 1 : 2)} ${units[unitIndex]}`;
 };
+
+/**
+ * Save several files, never as a zip. iOS ignores repeated download clicks and opens
+ * a preview instead, so devices that can share files get the share sheet.
+ */
+export async function saveFiles(files: File[]): Promise<void> {
+	if (navigator.canShare?.({ files })) {
+		try {
+			await navigator.share({ files });
+			return;
+		} catch (err) {
+			if (err instanceof DOMException && err.name === "AbortError")
+				return;
+		}
+	}
+	for (const file of files) {
+		const url = URL.createObjectURL(file);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = file.name;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 30000);
+		await new Promise((r) => setTimeout(r, 300));
+	}
+}

@@ -1,26 +1,43 @@
-//! VERT worker: heavy conversions that the browser can't do well.
+//! Chrysalis worker: conversions that run on a server instead of in the browser.
 //!
-//! - POST /api/compress  video to a target file size (H.264 MP4, two-pass)
-//! - POST /api/convert   office documents and PDF via LibreOffice and poppler
-//! - GET  /health
+//! - POST /api/office     office documents and PDF, through LibreOffice and poppler
+//! - POST /api/transcode  pictures, audio and video, through ffmpeg
+//! - POST /api/fit        the same, squeezed under a file size
+//! - GET  /health, GET /version
 //!
 //! Auth: if WORKER_TOKEN is set, every /api request needs a matching X-Worker-Token
 //! header. Without it the server only binds to loopback.
 //! CORS: WORKER_CORS_ORIGINS is a comma-separated list of allowed browser origins.
 
 mod convert;
+mod fit;
+mod media;
 mod video;
 
 use anyhow::{bail, Result};
 use axum::{
-    extract::{DefaultBodyLimit, Multipart, State},
-    http::{header, HeaderMap, HeaderValue, Method, StatusCode},
+    body::Body,
+    extract::{DefaultBodyLimit, Multipart, Request, State},
+    http::{header, HeaderValue, Method, StatusCode},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{get, post},
     Router,
 };
 use clap::{Parser, Subcommand};
-use std::{net::SocketAddr, path::PathBuf, sync::Arc};
+use std::{
+    collections::HashMap,
+    net::SocketAddr,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
+use tempfile::TempDir;
+use tokio::{
+    io::AsyncWriteExt,
+    sync::{OwnedSemaphorePermit, Semaphore},
+};
+use tokio_stream::StreamExt;
+use tokio_util::io::ReaderStream;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use video::{compress_to_size, Job};
 
@@ -47,9 +64,14 @@ enum Command {
     },
 }
 
+/// Bumped when the HTTP API changes, so the node screen can spot outdated workers.
+const API_VERSION: &str = "2";
+
 #[derive(Clone)]
 struct AppState {
     worker_token: Option<Arc<String>>,
+    /// Limits how many conversions run at once; the rest wait their turn.
+    jobs: Arc<Semaphore>,
 }
 
 #[tokio::main]
@@ -98,17 +120,26 @@ async fn serve(bind: SocketAddr) -> Result<()> {
         .allow_headers([header::CONTENT_TYPE, header::HeaderName::from_static("x-worker-token")])
         .expose_headers([header::CONTENT_DISPOSITION]);
 
-    let state = AppState { worker_token };
+    let jobs = std::env::var("WORKER_JOBS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .filter(|n| *n > 0)
+        .unwrap_or_else(|| std::thread::available_parallelism().map_or(1, |n| (n.get() / 4).clamp(1, 4)));
+    let state = AppState { worker_token, jobs: Arc::new(Semaphore::new(jobs)) };
     let app = Router::new()
+        .route("/api/office", post(convert_file))
+        .route("/api/transcode", post(transcode_media))
+        .route("/api/fit", post(fit_size))
+        // checked before any of the upload is read
+        .route_layer(middleware::from_fn_with_state(state.clone(), require_token))
         .route("/health", get(|| async { "ok" }))
-        .route("/api/compress", post(compress))
-        .route("/api/convert", post(convert_file))
+        .route("/version", get(|| async { API_VERSION }))
         .layer(cors)
         .layer(DefaultBodyLimit::max(4 * 1024 * 1024 * 1024))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind(bind).await?;
-    println!("listening on http://{bind}");
+    println!("listening on http://{bind}, {jobs} job(s) at a time");
     axum::serve(listener, app).await?;
     Ok(())
 }
@@ -129,122 +160,105 @@ fn internal(err: anyhow::Error) -> ApiError {
     ApiError(StatusCode::INTERNAL_SERVER_ERROR, format!("{err:#}"))
 }
 
-fn check_token(state: &AppState, headers: &HeaderMap) -> Result<(), ApiError> {
-    if let Some(expected) = &state.worker_token {
-        let given = headers.get("x-worker-token").and_then(|v| v.to_str().ok()).unwrap_or("");
-        if !constant_time_eq(given.as_bytes(), expected.as_bytes()) {
-            return Err(ApiError(StatusCode::UNAUTHORIZED, "bad or missing X-Worker-Token".into()));
-        }
-    }
-    Ok(())
+fn failed(err: anyhow::Error) -> ApiError {
+    ApiError(StatusCode::UNPROCESSABLE_ENTITY, format!("{err:#}"))
 }
 
-/// Read the multipart body: the `file` part is written to `input`, and any text fields are returned.
-async fn read_upload(
-    multipart: &mut Multipart,
-    input: &std::path::Path,
-) -> Result<(bool, std::collections::HashMap<String, String>), ApiError> {
-    let mut fields = std::collections::HashMap::new();
-    let mut got_file = false;
+async fn require_token(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    if let Some(expected) = &state.worker_token {
+        let given = request.headers().get("x-worker-token").and_then(|v| v.to_str().ok()).unwrap_or("");
+        if !constant_time_eq(given.as_bytes(), expected.as_bytes()) {
+            return ApiError(StatusCode::UNAUTHORIZED, "bad or missing X-Worker-Token".into()).into_response();
+        }
+    }
+    next.run(request).await
+}
+
+/// One received request: the file on disk plus the text fields.
+struct Upload {
+    work: TempDir,
+    input: PathBuf,
+    output_ext: String,
+    fields: HashMap<String, String>,
+}
+
+/// Write the `file` part to a temp folder and collect the text fields.
+/// The client's filename is only used for its extension, because LibreOffice
+/// and poppler pick the reader from it.
+async fn receive(mut multipart: Multipart) -> Result<Upload, ApiError> {
+    let work = tempfile::tempdir().map_err(|e| internal(e.into()))?;
+    let mut fields = HashMap::new();
+    let mut input = None;
     while let Some(mut field) = multipart.next_field().await.map_err(|e| bad(e.to_string()))? {
         let name = field.name().unwrap_or("").to_string();
         if name == "file" {
-            let mut file = tokio::fs::File::create(input).await.map_err(|e| internal(e.into()))?;
-            while let Some(chunk) = field.chunk().await.map_err(|e| bad(e.to_string()))? {
-                tokio::io::AsyncWriteExt::write_all(&mut file, &chunk)
-                    .await
-                    .map_err(|e| internal(e.into()))?;
-            }
-            got_file = true;
-        } else {
-            let text = field.text().await.map_err(|e| bad(e.to_string()))?;
-            fields.insert(name, text);
-        }
-    }
-    Ok((got_file, fields))
-}
-
-async fn compress(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    mut multipart: Multipart,
-) -> Result<Response, ApiError> {
-    check_token(&state, &headers)?;
-    let work = tempfile::tempdir().map_err(|e| internal(e.into()))?;
-    let input = work.path().join("input.bin");
-    let output = work.path().join("output.mp4");
-
-    let (got_file, fields) = read_upload(&mut multipart, &input).await?;
-    if !got_file {
-        return Err(bad("missing file field"));
-    }
-    let target_mb: f64 = fields
-        .get("target_mb")
-        .ok_or_else(|| bad("missing target_mb field"))?
-        .trim()
-        .parse()
-        .map_err(|_| bad("target_mb must be a number"))?;
-    let target_bytes = mb_to_bytes(target_mb).map_err(|e| bad(e.to_string()))?;
-
-    compress_to_size(&Job { input, output: output.clone(), target_bytes })
-        .await
-        .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, format!("{e:#}")))?;
-
-    let bytes = tokio::fs::read(&output).await.map_err(|e| internal(e.into()))?;
-    Ok(download(bytes, "video/mp4", "compressed.mp4"))
-}
-
-/// POST /api/convert with fields: file, output (extension, e.g. "pdf", "xlsx", "png").
-/// Video to MP4 with a size target is handled by /api/compress.
-async fn convert_file(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    multipart: Multipart,
-) -> Result<Response, ApiError> {
-    check_token(&state, &headers)?;
-    let work = tempfile::tempdir().map_err(|e| internal(e.into()))?;
-
-    // Keep the original extension, since LibreOffice and poppler pick the reader from it.
-    // The client's filename is only used for its extension, and only if it's alphanumeric.
-    let mut input_name = String::from("input.bin");
-    let mut peek = multipart;
-    let mut fields = std::collections::HashMap::new();
-    let mut got_file = false;
-    while let Some(mut field) = peek.next_field().await.map_err(|e| bad(e.to_string()))? {
-        let name = field.name().unwrap_or("").to_string();
-        if name == "file" {
-            if let Some(ext) = field.file_name().and_then(safe_extension) {
-                input_name = format!("input.{ext}");
-            }
-            let path = work.path().join(&input_name);
+            let ext = field.file_name().and_then(safe_extension).unwrap_or_else(|| "bin".into());
+            let path = work.path().join(format!("input.{ext}"));
             let mut file = tokio::fs::File::create(&path).await.map_err(|e| internal(e.into()))?;
             while let Some(chunk) = field.chunk().await.map_err(|e| bad(e.to_string()))? {
-                tokio::io::AsyncWriteExt::write_all(&mut file, &chunk)
-                    .await
-                    .map_err(|e| internal(e.into()))?;
+                file.write_all(&chunk).await.map_err(|e| internal(e.into()))?;
             }
-            got_file = true;
+            file.flush().await.map_err(|e| internal(e.into()))?;
+            input = Some(path);
         } else {
             fields.insert(name, field.text().await.map_err(|e| bad(e.to_string()))?);
         }
     }
-    if !got_file {
-        return Err(bad("missing file field"));
-    }
     let output_ext = fields
         .get("output")
         .map(|s| s.trim().trim_start_matches('.').to_ascii_lowercase())
-        .filter(|s| !s.is_empty())
-        .ok_or_else(|| bad("missing output field"))?;
-    let input = work.path().join(&input_name);
+        .filter(|s| !s.is_empty() && s.len() <= 5 && s.chars().all(|c| c.is_ascii_alphanumeric()))
+        .ok_or_else(|| bad("missing or bad output field"))?;
+    Ok(Upload { work, input: input.ok_or_else(|| bad("missing file field"))?, output_ext, fields })
+}
 
-    let produced = convert::convert(&input, &output_ext, work.path())
+async fn turn(state: &AppState) -> Result<OwnedSemaphorePermit, ApiError> {
+    state.jobs.clone().acquire_owned().await.map_err(|e| internal(e.into()))
+}
+
+/// POST /api/transcode with fields: file, output, and optionally quality (1-100,
+/// pictures) and metadata ("0" removes it). Pictures, audio and video.
+async fn transcode_media(State(state): State<AppState>, multipart: Multipart) -> Result<Response, ApiError> {
+    let up = receive(multipart).await?;
+    let _turn = turn(&state).await?;
+    let quality = up.fields.get("quality").and_then(|q| q.trim().parse().ok()).unwrap_or(90u32).clamp(1, 100);
+    let keep_metadata = up.fields.get("metadata").is_none_or(|m| m.trim() != "0");
+    let output = up.work.path().join(format!("output.{}", up.output_ext));
+    media::transcode(&up.input, &output, &up.output_ext, quality, keep_metadata).await.map_err(failed)?;
+    send_file(up.work, &output, "application/octet-stream").await
+}
+
+/// POST /api/fit with fields: file, output, target_mb.
+async fn fit_size(State(state): State<AppState>, multipart: Multipart) -> Result<Response, ApiError> {
+    let up = receive(multipart).await?;
+    let target_mb: f64 = up
+        .fields
+        .get("target_mb")
+        .and_then(|s| s.trim().parse().ok())
+        .ok_or_else(|| bad("target_mb must be a number"))?;
+    let target = mb_to_bytes(target_mb).map_err(|e| bad(e.to_string()))?;
+    let _turn = turn(&state).await?;
+    let output = up.work.path().join(format!("output.{}", up.output_ext));
+    fit::fit(&up.input, &output, &up.output_ext, target).await.map_err(failed)?;
+    send_file(up.work, &output, "application/octet-stream").await
+}
+
+/// POST /api/office with fields: file, output (extension, e.g. "pdf", "xlsx", "png").
+/// Office documents and PDF. Several results (PDF pages, sheets) come back as one zip.
+async fn convert_file(State(state): State<AppState>, multipart: Multipart) -> Result<Response, ApiError> {
+    let up = receive(multipart).await?;
+    let _turn = turn(&state).await?;
+    let produced = convert::convert(&up.input, &up.output_ext, up.work.path()).await.map_err(failed)?;
+    if let [only] = produced.as_slice() {
+        return send_file(up.work, only, mime_for(&up.output_ext)).await;
+    }
+    let zip = up.work.path().join("result.zip");
+    let target = zip.clone();
+    tokio::task::spawn_blocking(move || convert::zip_files(&produced, &target))
         .await
-        .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, format!("{e:#}")))?;
-    let mime = mime_for(&output_ext);
-    let bytes = tokio::fs::read(&produced).await.map_err(|e| internal(e.into()))?;
-    let filename = format!("converted.{output_ext}");
-    Ok(download(bytes, mime, &filename))
+        .map_err(|e| internal(e.into()))?
+        .map_err(internal)?;
+    send_file(up.work, &zip, "application/zip").await
 }
 
 fn safe_extension(name: &str) -> Option<String> {
@@ -273,15 +287,16 @@ fn mime_for(ext: &str) -> &'static str {
     }
 }
 
-fn download(bytes: Vec<u8>, mime: &'static str, filename: &str) -> Response {
-    (
-        [
-            (header::CONTENT_TYPE, mime.to_string()),
-            (header::CONTENT_DISPOSITION, format!("attachment; filename=\"{filename}\"")),
-        ],
-        bytes,
-    )
-        .into_response()
+/// Stream a result from disk. The temp folder is deleted once the last byte is sent.
+async fn send_file(work: TempDir, path: &Path, mime: &'static str) -> Result<Response, ApiError> {
+    let file = tokio::fs::File::open(path).await.map_err(|e| internal(e.into()))?;
+    let size = file.metadata().await.map_err(|e| internal(e.into()))?.len();
+    let stream = ReaderStream::new(file).map(move |chunk| {
+        let _keep = &work;
+        chunk
+    });
+    Ok(([(header::CONTENT_TYPE, mime.to_string()), (header::CONTENT_LENGTH, size.to_string())], Body::from_stream(stream))
+        .into_response())
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {

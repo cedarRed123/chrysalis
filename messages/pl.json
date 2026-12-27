@@ -58,12 +58,6 @@
 			"extract_error": "Wystąpił błąd przy wypakowywaniu {filename}: {error}"
 		},
 		"large_file_warning": "Ze względu na przeglądarkę / ograniczenia sprzętowe, konwersja wideo do audio jest niedostępna dla tego pliku, ponieważ przekracza on limit {limit}GB. Zalecamy używanie przeglądarki Firefox bądź Safari dla plików o takich rozmiarach, gdyż przeglądarki te mają mniej ograniczeń.",
-		"external_warning": {
-			"title": "Ostrzeżenie zewnętrznego serwera",
-			"text": "Jeśli wybierzesz konwersję na format wideo, pliki te zostaną przesłane na zewnętrzny serwer w celu konwersji. Czy chcesz kontynuować?",
-			"yes": "Tak",
-			"no": "Nie"
-		},
 		"panel": {
 			"convert_all": "Konwertuj wszystko",
 			"download_all": "Pobierz wszystko",
@@ -98,30 +92,7 @@
 			"worker_timeout": "Konwerter {type} inicjowany jest dłużej niż oczekiwano, proszę odczekać kilka chwil lub odświeżyć stronę.",
 			"audio": "audio",
 			"doc": "dokumentów",
-			"image": "zdjęciowy",
-			"vertd": {
-				"server": "co robisz..? powinieneś uruchomić serwer vertd!",
-				"details": {
-					"view": "Wyświetl szczegóły błędu",
-					"body": "Jeśli wciśniesz przycisk prześlij, <b>twoje wideo również zostanie dołączone</b> wraz z wpisem błędu, który zawsze jest do nas wysyłany do sprawdzenia. Następująca informacja jest wpisem, który automatycznie otrzymujemy:",
-					"footer": "Informacja ta użyta zostanie jedynie w celu rozwiązywania błędów oraz nigdy nie zostanie udostępniona. Zobacz naszą [privacy_link]politykę prywatności[/privacy_link] po więcej szczegółów.",
-					"job_id": "<b>Job ID:</b> {jobId}",
-					"from": "<b>Z formatu:</b> {from}",
-					"to": "<b>Do formatu:</b> {to}",
-					"error_message": "<b>Wiadomość błędu:</b> [view_link]Wyświetl wpis błędu[/view_link]",
-					"close": "Zamknij"
-				},
-				"generic": {
-					"view": "Wyświetl szczegóły błędu",
-					"body": "Wystąpił błąd podczas próby konwersji twojego wideo. Czy chcesz przesłać to wideo deweloperom w celu pomocy w naprawie tego błędu? Przesłane zostanie jedynie wideo. Żadne identyfikatory nie zostaną przesłane.",
-					"title": "Błąd konwersji wideo",
-					"yes": "Prześlij wideo",
-					"no": "Nie przesyłaj"
-				},
-				"failed_to_keep": "Nie udało się przechować wideo na serwerze: {error}",
-				"ratelimit": "Nie udało się przekonwertować twojego wideo '{filename}' kilkukrotnie. Aby zapobiec przeciążeniom serwera, dalsze próby konwersji tego pliku zostały chwilowo zablokowane. Spróbuj ponownie później.",
-				"not_found": "Nie udało się znaleźć instancji vertd w celu uruchomienia konwersji wideo. Czy jesteś pewny, że instancja URL jest ustawiona poprawnie?"
-			}
+			"image": "zdjęciowy"
 		}
 	},
 	"settings": {
@@ -177,37 +148,6 @@
 				"format": "Format nazwy pliku",
 				"description": "To ustawienie pozwoli ci określić nazwę pliku przy jego pobieraniu <b>z wyłączeniem jego rozszerzenia.</b> Możesz w formacie umieścić następujące wzorce, które następnie zostaną zamienione na odpowiednią informację: <b>%name%</b> zostanie zamieniony na oryginalną nazwę pliku, <b>%extension%</b> zostanie zamieniony na oryginalne rozszerzenie pliku oraz <b>%date%</b> zamieniony zostanie na datę kiedy plik został przekonwertowany.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Konwersja wideo",
-			"status": "status:",
-			"loading": "ładowanie...",
-			"available": "dostępna, commit id {commitId}",
-			"unavailable": "niedostępna (czy url jest poprawny?)",
-			"description": {
-				"main": "Projekt <code>vertd</code> jest serwerową nakładką na FFmpeg. To pozwala ci konwertować wideo za pomocą interfejsu sieciowego {app}, nadal będąc w stanie wykorzystywać moc swojego procesora graficznego (GPU) w celu jak najszybszej konwersji.",
-				"info": "Dla twojej wygody hostujemy publiczną instancję, jednak ustawienie hosta na twoim własnym komputerze lub serwerze jest stosunkowo proste, jeśli wiesz, co robisz. Możesz pobrać binaria serwera [vertd_link]tutaj[/vertd_link] - w przyszłości proces tej konfiguracji będzie łatwiejszy, więc czekajcie na więcej informacji!"
-			},
-			"instance": {
-				"custom": "Własna",
-				"label": "Instancja",
-				"url_placeholder": "Przykładowo: http://localhost:24153",
-				"auto": "Auto (zalecana)",
-				"eu": "Falkenstein, Niemcy",
-				"us": "Washington, USA"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Najwolniejsza",
-					"slower": "Wolniejsza",
-					"slow": "Wolna",
-					"medium": "Średnia",
-					"fast": "Szybka",
-					"ultra_fast": "Ultra szybka"
-				},
-				"label": "Prędkość konwersji",
-				"description": "To opisuje kompromis pomiędzy prędkością a jakością. Większa prędkość może skutkować niższą jakością, ale wykona swoje zadanie szybciej."
 			}
 		},
 		"privacy": {

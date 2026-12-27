@@ -46,12 +46,6 @@
 		}
 	},
 	"convert": {
-		"external_warning": {
-			"title": "Peringatan server eksternal",
-			"text": "Jika kamu memilih untuk mengonversi ke format video, berkas tersebut akan diunggah ke server eksternal untuk dikonversi. Apakah kamu ingin melanjutkan?",
-			"yes": "Ya",
-			"no": "Tidak"
-		},
 		"panel": {
 			"convert_all": "Konversi semua",
 			"download_all": "Unduh semua",
@@ -83,18 +77,7 @@
 			"worker_timeout": "Konverter {type} memerlukan waktu lebih lama dari perkiraan untuk inisialisasi, harap tunggu beberapa saat lagi atau segarkan halaman.",
 			"audio": "audio",
 			"doc": "dokumen",
-			"image": "gambar",
-			"vertd": {
-				"server": "apa yang kamu lakukan..? kamu seharusnya menjalankan peladen vertd!",
-				"generic": {
-					"body": "Terjadi galat saat mencoba mengonversi video kamu. Apakah kamu ingin mengirimkan video ini ke pengembang untuk membantu memperbaiki kutu ini? Hanya berkas video kamu yang akan dikirim. Tidak ada data identifikasi yang diunggah.",
-					"title": "Konversi video galat",
-					"yes": "Kirim video",
-					"no": "Jangan kirim"
-				},
-				"failed_to_keep": "Gagal menyimpan video di peladen: {error}",
-				"not_found": "Tidak dapat menemukan layanan vertd untuk memulai konversi video. Apakah URL layanan sudah diatur dengan benar?"
-			}
+			"image": "gambar"
 		}
 	},
 	"settings": {
@@ -148,37 +131,6 @@
 				"format": "Format nama berkas",
 				"description": "Ini akan menentukan nama berkas saat diunduh, <b>tidak termasuk ekstensi berkas.</b> Kamu dapat menggunakan template berikut dalam format, yang akan diganti dengan informasi terkait: <b>%name%</b> untuk nama berkas asli, <b>%extension%</b> untuk ekstensi berkas asli, dan <b>%date%</b> untuk tanggal saat berkas dikonversi.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Konversi video",
-			"status": "status:",
-			"loading": "memuat...",
-			"available": "tersedia, commit id {commitId}",
-			"unavailable": "tidak tersedia (apakah URL sudah benar?)",
-			"description": {
-				"main": "Proyek <code>vertd</code> adalah server wrapper untuk FFmpeg. Ini memungkinkan kamu mengonversi video melalui antarmuka web {app}, sambil memanfaatkan kekuatan GPU untuk mempercepat proses.",
-				"info": "Kami menyediakan instance publik untuk kemudahanmu, tetapi kamu juga bisa dengan mudah meng-host sendiri di PC atau server jika tahu caranya. Kamu dapat mengunduh binary server [vertd_link]di sini[/vertd_link] - proses penyiapan akan semakin mudah di masa depan, jadi tetap pantau!"
-			},
-			"instance": {
-				"custom": "Kustom",
-				"label": "Instance",
-				"url_placeholder": "Contoh: http://localhost:24153",
-				"auto": "Otomatis (disarankan)",
-				"eu": "Falkenstein, Jerman",
-				"us": "Washington, AS"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Sangat Lambat",
-					"slower": "Agak Lambat",
-					"slow": "Lambat",
-					"medium": "Sedang",
-					"fast": "Cepat",
-					"ultra_fast": "Sangat Cepat"
-				},
-				"label": "Kecepatan konversi",
-				"description": "Menjelaskan kompromi antara kecepatan dan kualitas. Kecepatan lebih tinggi menghasilkan kualitas lebih rendah, tetapi proses lebih cepat."
 			}
 		},
 		"privacy": {

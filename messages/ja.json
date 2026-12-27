@@ -45,12 +45,6 @@
 		}
 	},
 	"convert": {
-		"external_warning": {
-			"title": "外部サーバーの警告",
-			"text": "動画フォーマットへの変換を選択すると、ファイルは外部サーバーにアップロードされて変換されます。続行しますか？",
-			"yes": "はい",
-			"no": "いいえ"
-		},
 		"panel": {
 			"convert_all": "すべて変換",
 			"download_all": "すべてダウンロード",
@@ -82,11 +76,7 @@
 			"worker_timeout": "{type}コンバーターの初期化に予想以上の時間がかかっています。もう少しお待ちいただくか、ページを更新してください。",
 			"audio": "音声",
 			"doc": "ドキュメント",
-			"image": "画像",
-			"vertd": {
-				"server": "何してるの..? vertdサーバーを起動する必要があります！",
-				"not_found": "動画変換を開始するためのvertdインスタンスが見つかりません。URLが正しいか確認してください。"
-			}
+			"image": "画像"
 		}
 	},
 	"settings": {
@@ -140,37 +130,6 @@
 				"format": "ファイル名フォーマット",
 				"description": "これはダウンロード時のファイル名を決定します（拡張子を除く）。以下のテンプレートを使用できます：<b>%name%</b>（元のファイル名）、<b>%extension%</b>（元の拡張子）、<b>%date%</b>（変換日時）。",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "動画変換",
-			"status": "ステータス：",
-			"loading": "読み込み中...",
-			"available": "利用可能（コミットID {commitId}）",
-			"unavailable": "利用不可（URLが正しいですか？）",
-			"description": {
-				"main": "<code>vertd</code>プロジェクトはFFmpegのサーバーラッパーです。これにより、GPUの性能を活かして高速に変換しつつ、{app}のウェブインターフェイスから簡単に動画を変換できます。",
-				"info": "私たちは利便性のために公開インスタンスをホストしていますが、自分のPCやサーバーでも簡単にホストできます。バイナリは[vertd_link]こちら[/vertd_link]からダウンロードできます。今後さらにセットアップが簡単になる予定です！"
-			},
-			"instance": {
-				"custom": "カスタム",
-				"label": "インスタンス",
-				"url_placeholder": "例: http://localhost:24153",
-				"auto": "自動（推奨）",
-				"eu": "ドイツ・ファルケンシュタイン",
-				"us": "アメリカ・ワシントン"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "非常に遅い",
-					"slower": "かなり遅い",
-					"slow": "遅い",
-					"medium": "普通",
-					"fast": "速い",
-					"ultra_fast": "超高速"
-				},
-				"label": "変換速度",
-				"description": "速度と品質のバランスを設定します。高速化すると品質が低下しますが、処理は速くなります。"
 			}
 		},
 		"privacy": {

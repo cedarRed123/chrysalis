@@ -1,5 +1,4 @@
 import type { Categories } from "#lib/types";
-import { DISABLE_ALL_EXTERNAL_REQUESTS } from "#lib/util/consts";
 import { PUB_WORKER_URL } from "$app/env/public";
 import type { Converter, WorkerStatus } from "./converter.svelte";
 import { FFmpegConverter } from "./ffmpeg/audio/ffmpeg.audio.svelte";
@@ -9,9 +8,8 @@ import { MediabunnyConverter } from "./mediabunny/mediabunny.svelte";
 import { PandocConverter } from "./pandoc/pandoc.svelte";
 import { SpessaSynthConverter } from "./spessasynth/spessasynth.svelte";
 import { VectorizerConverter } from "./vectorizer/vectorizer.svelte";
-import { VertdConverter } from "./vertd/vertd.svelte";
 import { VipsConverter } from "./vips/vips.svelte";
-import { WorkerConverter } from "./worker/worker.svelte";
+import { WORKER_OFFICE_FORMATS, WorkerConverter } from "./worker/worker.svelte";
 
 // TODO: change this to include category with initialization to replace converterCategories and maybe categories as well
 const getConverters = (): Converter[] => {
@@ -28,7 +26,6 @@ const getConverters = (): Converter[] => {
 	];
 
 	if (PUB_WORKER_URL) converters.push(new WorkerConverter());
-	if (!DISABLE_ALL_EXTERNAL_REQUESTS) converters.push(new VertdConverter());
 
 	return converters;
 };
@@ -36,7 +33,7 @@ const getConverters = (): Converter[] => {
 export const converters = getConverters();
 export const converterCategories = {
 	image: ["libvips", "imagemagick", "vectorizer"],
-	video: ["mediabunny", "vertd", "ffmpeg-video", "worker"],
+	video: ["mediabunny", "ffmpeg-video"],
 	audio: ["ffmpeg", "spessasynth-midi", "spessasynth-soundfont"],
 	doc: ["pandoc", "worker"],
 };
@@ -95,11 +92,21 @@ categories.image.formats = [
 			.flatMap((c) => c.formatStrings((f) => f.toSupported)),
 	),
 ];
-categories.doc.formats =
-	converters
-		.find((c) => converterCategories.doc.includes(c.name))
-		?.supportedFormats.filter((f) => f.toSupported && f.isNative)
-		.map((f) => f.name) || [];
+categories.doc.formats = [
+	...new Set([
+		...converters
+			.filter((c) => c.name === "pandoc")
+			.flatMap((c) =>
+				c.supportedFormats
+					.filter((f) => f.toSupported && f.isNative)
+					.map((f) => f.name),
+			),
+		// documents the server makes, plus pictures of PDF pages
+		...(PUB_WORKER_URL
+			? [...WORKER_OFFICE_FORMATS, "png", "jpg"].map((f) => `.${f}`)
+			: []),
+	]),
+];
 
 export const byNative = (format: string) => {
 	// rank native support first, then non-native, then unsupported.

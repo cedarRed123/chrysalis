@@ -26,7 +26,7 @@
 			"audio": "Audio",
 			"documents": "Documents",
 			"video": "Video",
-			"video_server_processing": "Local & server supported",
+			"video_server_processing": "On device or server",
 			"local_supported": "Local supported",
 			"status": {
 				"text": "<b>Status:</b> {status}",
@@ -53,7 +53,6 @@
 			"extracted": "Extracted {extract_count} files from '{filename}'. {ignore_count} items were ignored.",
 			"detected": "Detected {type} files in '{filename}'.",
 			"detected_sequence": "Detected {sequence} sequence in '{filename}'.",
-			"sequence_dash": "DASH media",
 			"audio": "audio",
 			"video": "video",
 			"doc": "document",
@@ -70,13 +69,6 @@
 			"transparency": "Transparency"
 		},
 		"large_file_warning": "Due to browser / device limitations, video to audio conversion is disabled for '{filename}' as it is larger than {limit}GB. We recommend using Firefox or Safari for files of this size since they have less limitations.",
-		"external_warning": {
-			"title": "External server warning",
-			"text": "Converting '{filename}' with its current settings is not supported locally and requires server-side processing. Do you want to continue?",
-			"yes": "Convert on server",
-			"no": "Cancel conversion",
-			"dont_show_again": "Don't show again"
-		},
 		"slow_conversion": {
 			"title": "Conversion may take a while",
 			"device_body": "Your device may be slow at converting '{filename}' locally. You can continue to try local conversion, but you might have better luck switching to on-server conversion.",
@@ -111,19 +103,14 @@
 			"no_results": "No formats match your search",
 			"fallback": "An error occurred loading available categories & formats, showing everything.",
 			"disabled": {
-				"no_converter": "No compatible converter is available for {from} to {to}.",
-				"vertd_size_limit": "This file cannot be converted to this format as the file's size is too large for the selected vertd server."
+				"no_converter": "No compatible converter is available for {from} to {to}."
 			}
 		},
 		"settings": {
 			"settings": "Settings",
-			"title": "File conversion settings",
-			"badge": {
-				"text": "BETA"
-			},
+			"title": "File settings",
 			"description": "Editing conversion settings for:",
 			"all_files": "all files",
-			"file_id": "File ID: {id}",
 			"engines": {
 				"auto": "Auto",
 				"magick_x64": "64-bit",
@@ -133,7 +120,6 @@
 			},
 			"cancel": "Cancel",
 			"apply": "Apply",
-			"none": "No settings available for this format.",
 			"tabs": {
 				"converter": "Converter",
 				"general": "General",
@@ -282,32 +268,7 @@
 			"doc": "document",
 			"image": "image",
 			"video": "video",
-			"unknown": "unknown",
-			"vertd": {
-				"server": "what are you doing..? you're supposed to run the vertd server!",
-				"not_found": "Could not find the vertd instance to start video conversion. Are you sure the instance URL is set correctly?",
-				"ratelimit": "Your video, '{filename}', has failed to convert a few times. To prevent server overload, further conversion attempts for this file have been temporarily blocked. Please try again later.",
-				"file_too_large": "The file '{filename}' is <b>{fileSize}</b>, but the selected vertd server only supports files up to <b>{limit}</b>.\nTry using a smaller file, different format, or change your vertd server in Settings.",
-				"failed_to_keep": "Failed to keep the video on the server: {error}",
-				"retry": "Retrying video conversion for '{filename}' with different settings due to failure. This may take longer than usual.",
-				"generic": {
-					"title": "Video conversion error",
-					"view": "View error details",
-					"body": "An error occurred whilst whilst trying to convert your video. Would you like to submit this video to the developers to help fix this bug? Only your video file will be sent and no identifiers will be uploaded.",
-					"yes": "Submit video",
-					"no": "Don't submit"
-				},
-				"details": {
-					"view": "View error details",
-					"body": "If you press submit, <b>your video will also be attached</b> alongside the error log which is always reported to us for review. The following information is the log that we automatically receive:",
-					"footer": "This information will only be used for troubleshooting purposes and will never be shared. View our [privacy_link]privacy policy[/privacy_link] for more details.",
-					"close": "Close",
-					"job_id": "<b>Job ID:</b> {jobId}",
-					"from": "<b>From format:</b> {from}",
-					"to": "<b>To format:</b> {to}",
-					"error_message": "<b>Error message:</b> [view_link]View error logs[/view_link]"
-				}
-			}
+			"unknown": "unknown"
 		}
 	},
 	"settings": {
@@ -371,44 +332,6 @@
 				"images": "Image (%)"
 			}
 		},
-		"vertd": {
-			"title": "Video conversion server",
-			"status": "status:",
-			"loading": "loading...",
-			"available": "available",
-			"unavailable": "unavailable (is the url right?)",
-			"info": "There is no public vertd server set up for this copy. Enter the address of your own vertd server to convert videos there. Maximum file size: {sizeLimit}, commit: {commitId}",
-			"description": {
-				"main": "{app} converts videos securely by doing it locally in your browser; however some specific conversions may require connecting to, and using a <code>vertd</code> server. <code>vertd</code> allows you to convert videos using the server's GPU, and without the conversion limits of your browser, whilst still allowing you the convenience of {app}'s web interface.",
-				"info": "We host a public server for vertd for your convenience, but it is quite easy to host your own on your PC or server if you know what you are doing.",
-				"more": "[vertd_link]Learn more[/vertd_link]"
-			},
-			"instance": {
-				"label": "Instance",
-				"url_placeholder": "Example: http://localhost:24153",
-				"auto": "Auto (recommended)",
-				"eu": "Falkenstein, Germany",
-				"us": "Washington, USA",
-				"custom": "Custom"
-			},
-			"custom_headers": {
-				"label": "Custom headers",
-				"description": "Add custom headers to be sent with each request to the vertd instance, which could be used for authentication or other purposes (one per line).",
-				"placeholder": "Header-Name: Header Value"
-			},
-			"conversion_speed": {
-				"label": "Conversion speed",
-				"description": "This describes the tradeoff between speed and quality. Faster speeds will result in lower quality, but will get the job done quicker.",
-				"speeds": {
-					"very_slow": "Very Slow",
-					"slower": "Slower",
-					"slow": "Slow",
-					"medium": "Medium",
-					"fast": "Fast",
-					"ultra_fast": "Ultra Fast"
-				}
-			}
-		},
 		"privacy": {
 			"title": "Privacy & data",
 			"cache": {
@@ -458,7 +381,6 @@
 				"platform": "Platform",
 				"screen": "Screen",
 				"environment": "Environment",
-				"external_requests": "External requests",
 				"enabled": "Enabled",
 				"disabled": "Disabled"
 			},
@@ -555,9 +477,7 @@
 			"ffmpeg_mt_unavailable": "Multi-threaded FFmpeg isn't available in this browser, falling back to the single-threaded version. Conversions may be slower."
 		},
 		"sw": {
-			"reload_success": "Your page was reloaded automatically to enable cross-origin isolation, which is required for certain features to work.",
-			"reload_error": "Your page was reloaded automatically to enable cross-origin isolation, which is required for certain features to work, however it was not enabled successfully. Some features may not work as expected. Try clearing your browser cache (CTRL/CMD+SHIFT+R) and reloading the page.",
-			"not_isolated": "Cross-origin isolation is not enabled, which is required for certain features to work. Some features may not work as expected. Try clearing your browser cache (CTRL/CMD+SHIFT+R) and reloading the page."
+			"reload_error": "Your page was reloaded automatically to enable cross-origin isolation, which is required for certain features to work, however it was not enabled successfully. Some features may not work as expected. Try clearing your browser cache (CTRL/CMD+SHIFT+R) and reloading the page."
 		}
 	},
 	"privacy": {
@@ -568,7 +488,7 @@
 		},
 		"conversions": {
 			"title": "Conversions",
-			"description": "Most conversions (video, images, documents, audio) happen entirely on your device using WebAssembly versions of the relevant tools (e.g. ImageMagick, Pandoc, FFmpeg), or tools that use built-in browser APIs (e.g. Mediabunny). These files never leave your device.<br/><br/>Office documents, PDFs, videos to a target size and some other video conversions are sent to the conversion server of this copy (and to a vertd server, if you set one up in settings). They are not sent to the official VERT servers."
+			"description": "Most conversions (video, images, documents, audio) happen entirely on your device using WebAssembly versions of the relevant tools (e.g. ImageMagick, Pandoc, FFmpeg), or tools that use built-in browser APIs (e.g. Mediabunny). These files never leave your device.<br/><br/>Office documents, PDFs, videos to a target size and some other video conversions are sent to the conversion server of this copy, and so are other files when you pick server processing. They are not sent to the official VERT servers."
 		},
 		"analytics": {
 			"title": "Analytics",
@@ -580,7 +500,7 @@
 		},
 		"local_storage": {
 			"title": "Local Storage",
-			"description": "Your browser's local storage keeps your settings, and its session storage briefly keeps the vertd server's file size limit (if you use one) to avoid repeated requests. No personal data is stored or transmitted.<br/><br/>The WebAssembly or browser versions of the conversion tools (Mediabunny, FFmpeg, ImageMagick, Pandoc) are also stored in your browser after your first visit, so you don't need to download them each time. You may view or delete this data at any time in the \"Privacy & data\" section in [settings_link]settings[/settings_link]."
+			"description": "Your browser's local storage keeps your settings. No personal data is stored or transmitted.<br/><br/>The WebAssembly or browser versions of the conversion tools (Mediabunny, FFmpeg, ImageMagick, Pandoc) are also stored in your browser after your first visit, so you don't need to download them each time. You may view or delete this data at any time in the \"Privacy & data\" section in [settings_link]settings[/settings_link]."
 		},
 		"contact": {
 			"title": "Contact",

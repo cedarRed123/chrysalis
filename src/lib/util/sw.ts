@@ -1,5 +1,7 @@
 import { m } from "#lib/paraglide/messages.js";
+import { files } from "#lib/store/index.svelte";
 import { browser } from "$app/env";
+import { base } from "./base";
 import { ToastManager } from "./toast.svelte";
 
 const COI_RELOAD_KEY = "vertCoiReloaded";
@@ -25,9 +27,9 @@ class ServiceWorkerManager {
 
 		try {
 			this.registration = await navigator.serviceWorker.register(
-				"/sw.js",
+				`${base}/sw.js`,
 				{
-					scope: "/",
+					scope: `${base}/`,
 				},
 			);
 
@@ -48,39 +50,29 @@ class ServiceWorkerManager {
 		const controlled = !!navigator.serviceWorker.controller;
 		const isolated = window.crossOriginIsolated === true;
 
-		if (controlled || isolated) {
-			// success (or resumed) — allow a future reload for SW updates
+		const reloaded = !!sessionStorage.getItem(COI_RELOAD_KEY);
 
-			if (sessionStorage.getItem(COI_RELOAD_KEY) && isolated) {
-				// page was reloaded and is now isolated
-				ToastManager.add({
-					type: "info",
-					message: m["workers.sw.reload_success"](),
-				});
-				sessionStorage.removeItem(COI_RELOAD_KEY);
-			} else if (sessionStorage.getItem(COI_RELOAD_KEY) && !isolated) {
-				// page was reloaded but is still not isolated
-				ToastManager.add({
-					type: "error",
-					message: m["workers.sw.reload_error"](),
-				});
-				sessionStorage.removeItem(COI_RELOAD_KEY);
-			}
-
-			if (controlled && !isolated) {
+		// a first visit is controlled by the new service worker but loaded without it:
+		// that needs the reload below, not an error
+		if (isolated || (controlled && reloaded)) {
+			sessionStorage.removeItem(COI_RELOAD_KEY);
+			if (!isolated) {
 				console.warn(
 					"[SW Manager] service worker active but page is not cross-origin isolated. wasm-vips and other features may not work.",
 				);
 				ToastManager.add({
 					type: "error",
-					message: m["workers.sw.not_isolated"](),
+					message: m["workers.sw.reload_error"](),
 				});
 			}
 			return;
 		}
 
 		// already reloaded once and still not isolated, don't infinite loop
-		if (sessionStorage.getItem(COI_RELOAD_KEY)) return;
+		if (reloaded) return;
+
+		// a reload would drop files that were already added
+		if (files.files.length) return;
 
 		sessionStorage.setItem(COI_RELOAD_KEY, "controlling");
 		console.log(

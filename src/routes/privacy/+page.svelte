@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from "#lib/util/base";
 	import { m } from "#lib/paraglide/messages";
 	import { link, sanitize } from "#lib/store/index.svelte";
 	import { ShieldCheckIcon } from "@lucide/svelte";
@@ -37,7 +38,7 @@
 				{@html link(
 					["settings_link"],
 					m["privacy.debugging.description"](),
-					["/settings"],
+					[`${base}/settings`],
 					[false],
 				)}
 			</p>
@@ -50,7 +51,7 @@
 					link(
 						["settings_link"],
 						m["privacy.local_storage.description"](),
-						["/settings"],
+						[`${base}/settings`],
 						[false],
 					),
 				)}

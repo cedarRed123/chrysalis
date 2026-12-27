@@ -58,12 +58,6 @@
 			"extract_error": "Fehler beim Entpacken von {filename}: {error}"
 		},
 		"large_file_warning": "Aufgrund von Browser-/Gerätebeschränkungen ist die Video-zu-Audio-Konvertierung für diese Datei deaktiviert, da sie größer als {limit}GB ist. Wir empfehlen Firefox oder Safari für Dateien dieser Größe, da diese weniger Einschränkungen haben.",
-		"external_warning": {
-			"title": "Warnung: Externer Server",
-			"text": "Wenn du in ein Videoformat konvertierst, werden diese Dateien zur Verarbeitung auf einen externen Server hochgeladen. Möchtest du fortfahren?",
-			"yes": "Ja",
-			"no": "Nein"
-		},
 		"panel": {
 			"convert_all": "Alle konvertieren",
 			"download_all": "Alles herunterladen",
@@ -98,30 +92,7 @@
 			"worker_timeout": "Die Initialisierung des {type}-Konverters dauert länger als erwartet, bitte warte noch einen Moment oder lade die Seite neu.",
 			"audio": "Audio",
 			"doc": "Dokument",
-			"image": "Bild",
-			"vertd": {
-				"server": "Was machst du da..? Du solltest den vertd-Server ausführen!",
-				"details": {
-					"view": "Fehlerdetails anzeigen",
-					"body": "Wenn du auf Senden drückst, wird <b>dein Video ebenfalls angehängt</b>, zusammen mit dem Fehlerprotokoll, das uns immer zur Überprüfung gemeldet wird. Die folgenden Informationen sind das Protokoll, das wir automatisch erhalten:",
-					"footer": "Diese Informationen werden nur zur Fehlerbehebung verwendet und niemals weitergegeben. Sieh dir unsere [privacy_link]Datenschutzerklärung[/privacy_link] für weitere Details an.",
-					"job_id": "<b>Job-ID:</b> {jobId}",
-					"from": "<b>Von Format:</b> {from}",
-					"to": "<b>Zu Format:</b> {to}",
-					"error_message": "<b>Fehlermeldung:</b> [view_link]Fehlerprotokolle anzeigen[/view_link]",
-					"close": "Schließen"
-				},
-				"generic": {
-					"view": "Fehlerdetails anzeigen",
-					"body": "Ein Fehler ist aufgetreten, während versucht wurde, dein Video zu konvertieren. Möchtest du dieses Video an die Entwickler senden, um bei der Behebung dieses Fehlers zu helfen? Nur die Videodatei wird gesendet. Es werden keine Identifikatoren hochgeladen.",
-					"title": "Videokonvertierungsfehler",
-					"yes": "Video senden",
-					"no": "Nicht senden"
-				},
-				"failed_to_keep": "Das Video konnte nicht auf dem Server behalten werden: {error}",
-				"ratelimit": "Dein Video, '{filename}', konnte mehrmals nicht konvertiert werden. Um eine Überlastung des Servers zu vermeiden, wurden weitere Konvertierungsversuche für diese Datei vorübergehend blockiert. Bitte versuche es später erneut.",
-				"not_found": "Konnte die vertd-Instanz nicht finden, um die Videokonvertierung zu starten. Bist du sicher, dass die Instanz-URL korrekt eingestellt ist?"
-			}
+			"image": "Bild"
 		}
 	},
 	"settings": {
@@ -177,37 +148,6 @@
 				"format": "Dateinamensformat",
 				"description": "Dies bestimmt den Namen der Datei beim Herunterladen, <b>ohne die Dateiendung.</b> Du kannst folgende Platzhalter verwenden: <b>%name%</b> für den ursprünglichen Dateinamen, <b>%extension%</b> für die ursprüngliche Dateiendung und <b>%date%</b> für das Datum der Konvertierung.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Videokonvertierung",
-			"status": "Status:",
-			"loading": "lädt...",
-			"available": "verfügbar, Commit-ID {commitId}",
-			"unavailable": "nicht verfügbar (ist die URL korrekt?)",
-			"description": {
-				"main": "Das Projekt <code>vertd</code> ist ein Server-Wrapper für FFmpeg. Dies ermöglicht es dir, Videos bequem über die Weboberfläche von {app} zu konvertieren und dabei die Leistung deiner GPU für maximale Geschwindigkeit zu nutzen.",
-				"info": "Wir hosten eine öffentliche Instanz für deine Bequemlichkeit, aber es ist einfach, eine eigene auf deinem PC oder Server zu hosten, wenn du weißt, was du tust. Du kannst die Server-Binärdateien [vertd_link]hier[/vertd_link] herunterladen – der Einrichtungsprozess wird in Zukunft noch einfacher!"
-			},
-			"instance": {
-				"custom": "Benutzerdefiniert",
-				"label": "Instanz",
-				"url_placeholder": "Beispiel: http://localhost:24153",
-				"auto": "Automatisch (empfohlen)",
-				"eu": "Falkenstein, Deutschland",
-				"us": "Washington, USA"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Sehr langsam",
-					"slower": "Langsamer",
-					"slow": "Langsam",
-					"medium": "Mittel",
-					"fast": "Schnell",
-					"ultra_fast": "Ultraschnell"
-				},
-				"label": "Konvertierungsgeschwindigkeit",
-				"description": "Dies beschreibt den Kompromiss zwischen Geschwindigkeit und Qualität. Schnellere Einstellungen führen zu geringerer Qualität, erledigen die Aufgabe aber schneller."
 			}
 		},
 		"privacy": {

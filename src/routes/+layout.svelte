@@ -2,12 +2,9 @@
 	import { onMount } from "svelte";
 	import { goto, beforeNavigate, afterNavigate } from "$app/navigation";
 	import { resolve } from "$app/paths";
+	import { base } from "#lib/util/base";
 
-	import {
-		APP_NAME,
-		DISABLE_ALL_EXTERNAL_REQUESTS,
-		VERT_NAME,
-	} from "#lib/util/consts";
+	import { APP_NAME, VERT_NAME } from "#lib/util/consts";
 	import * as Layout from "#lib/components/layout";
 	import * as Navbar from "#lib/components/layout/Navbar";
 	import { Settings } from "#lib/sections/settings/index.svelte";
@@ -17,14 +14,11 @@
 		effects,
 		theme,
 		dropping,
-		vertdLoaded,
 		locale,
 		updateLocale,
 	} from "#lib/store/index.svelte";
 	import "#lib/css/app.scss";
 	import { initStores } from "#lib/util/animation";
-	import { useVertdSizeLimit } from "#lib/sections/settings/vertdSettings.svelte";
-	import { converters } from "#lib/converters";
 	import { ToastManager } from "#lib/util/toast.svelte";
 	import { m } from "#lib/paraglide/messages";
 	import { getLocale } from "#lib/paraglide/runtime";
@@ -133,39 +127,6 @@
 			);
 		};
 	});
-
-	$effect(() => {
-		if (DISABLE_ALL_EXTERNAL_REQUESTS) return;
-		let cancelled = false;
-		const vertd = converters.find(
-			(converter) => converter.name === "vertd",
-		);
-		if (!vertd) return;
-
-		void vertd
-			.valid()
-			.then((valid) => {
-				if (cancelled) return;
-				vertdLoaded.set(valid);
-				vertd.status = valid ? "ready" : "error";
-				if (!valid) log(["layout", "vertd"], "health check failed");
-			})
-			.catch((error) => {
-				if (cancelled) return;
-				vertdLoaded.set(false);
-				vertd.status = "error";
-				log(["layout", "vertd"], `health check failed: ${error}`);
-			});
-
-		return () => {
-			cancelled = true;
-		};
-	});
-
-	onMount(() => {
-		// query vertd server for size limit on mount and on settings change
-		useVertdSizeLimit();
-	});
 </script>
 
 <svelte:head>
@@ -184,15 +145,15 @@
 		property="og:description"
 		content="{APP_NAME} turns images, video, audio and documents into other formats. Based on VERT; most files are converted on your device."
 	/>
-	<meta property="og:image" content="/social-card.webp" />
+	<meta property="og:image" content="{base}/social-card.webp" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="twitter:title" content="{VERT_NAME} — file converter" />
 	<meta
 		property="twitter:description"
 		content="{APP_NAME} turns images, video, audio and documents into other formats. Based on VERT; most files are converted on your device."
 	/>
-	<meta property="twitter:image" content="/social-card.webp" />
-	<link rel="manifest" href="/manifest.json" />
+	<meta property="twitter:image" content="{base}/social-card.webp" />
+	<link rel="manifest" href="{base}/manifest.json" />
 	{#if isAprilFools}
 		<style>
 			* {

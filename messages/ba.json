@@ -58,12 +58,6 @@
 			"extract_error": "Greška pri raspakivanju {filename}: {error}"
 		},
 		"large_file_warning": "Zbog ograničenja preglednika/uređaja, konverzija videa u audio je onemogućena za ovu datoteku jer je veća od {limit}GB. Preporučujemo Firefox ili Safari za datoteke ove veličine jer imaju manje ograničenja.",
-		"external_warning": {
-			"title": "Upozorenje o vanjskom serveru",
-			"text": "Ako odaberete konverziju u video format, te datoteke će biti otpremljene na vanjski server. Želite li nastaviti?",
-			"yes": "Da",
-			"no": "Ne"
-		},
 		"panel": {
 			"convert_all": "Konvertuj sve",
 			"download_all": "Preuzmi sve",
@@ -98,30 +92,7 @@
 			"worker_timeout": "{type} konverteru treba duže nego očekivano da se inicijalizira, molimo sačekajte još malo ili osvježite stranicu.",
 			"audio": "audio",
 			"doc": "dokument",
-			"image": "slika",
-			"vertd": {
-				"server": "šta to radiš..? treba da pokreneš vertd server!",
-				"details": {
-					"view": "Prikaži detalje greške",
-					"body": "Ako pritisnete pošalji, <b>vaš video će također biti priložen</b> uz log greške koji se uvijek automatski šalje nama na pregled. Sljedeće informacije su log koji automatski dobijamo:",
-					"footer": "Ove informacije se koriste isključivo za rješavanje problema i nikada neće biti dijeljene. Pogledajte našu [privacy_link]politiku privatnosti[/privacy_link] za više detalja.",
-					"job_id": "<b>ID zadatka:</b> {jobId}",
-					"from": "<b>Iz formata:</b> {from}",
-					"to": "<b>U format:</b> {to}",
-					"error_message": "<b>Poruka greške:</b> [view_link]Pogledaj log[/view_link]",
-					"close": "Zatvori"
-				},
-				"generic": {
-					"view": "Prikaži detalje greške",
-					"body": "Došlo je do greške prilikom pokušaja konverzije videa. Želite li poslati svoj video programerima da pomognete u rješavanju problema? Samo će vaš video biti poslan. Nikakvi identifikatori neće biti otpremljeni.",
-					"title": "Greška pri konverziji videa",
-					"yes": "Pošalji video",
-					"no": "Ne šalji"
-				},
-				"failed_to_keep": "Neuspjelo čuvanje videa na serveru: {error}",
-				"ratelimit": "Vaš video '{filename}' nije uspio biti konvertovan nekoliko puta. Kako bismo spriječili preopterećenje servera, dalji pokušaji konverzije za ovu datoteku su privremeno blokirani.",
-				"not_found": "Nije moguće pronaći vertd instancu za pokretanje konverzije videa. Da li je URL ispravno postavljen?"
-			}
+			"image": "slika"
 		}
 	},
 	"settings": {
@@ -177,37 +148,6 @@
 				"format": "Format imena datoteke",
 				"description": "Ovo određuje ime datoteke pri preuzimanju, <b>bez ekstenzije</b>. Možete koristiti sljedeće šablone: <b>%name%</b> originalno ime, <b>%extension%</b> originalna ekstenzija, <b>%date%</b> datum konverzije.",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Konverzija videa",
-			"status": "status:",
-			"loading": "učitavam...",
-			"available": "dostupan, commit id {commitId}",
-			"unavailable": "nedostupan (da li je URL tačan?)",
-			"description": {
-				"main": "<code>vertd</code> je serverski omotač za FFmpeg, omogućava brzo konvertovanje videa koristeći vaš GPU putem {app} web interfejsa.",
-				"info": "Imamo javnu instancu radi praktičnosti, ali možete lako hostati svoju. Preuzmite server [vertd_link]ovdje[/vertd_link]."
-			},
-			"instance": {
-				"custom": "Prilagođeno",
-				"label": "Instanca",
-				"url_placeholder": "Primjer: http://localhost:24153",
-				"auto": "Auto (preporučeno)",
-				"eu": "Falkenstein, Njemačka",
-				"us": "Washington, SAD"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Vrlo sporo",
-					"slower": "Sporije",
-					"slow": "Sporo",
-					"medium": "Srednje",
-					"fast": "Brzo",
-					"ultra_fast": "Ultra brzo"
-				},
-				"label": "Brzina konverzije",
-				"description": "Opisuje odnos između brzine i kvaliteta. Brže = niži kvalitet ali kraće vrijeme."
 			}
 		},
 		"privacy": {

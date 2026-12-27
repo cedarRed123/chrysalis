@@ -52,12 +52,6 @@
 			"extract_error": "提取 {filename} 時出錯：{error}"
 		},
 		"large_file_warning": "由於瀏覽器/裝置限制，此檔案大於 {limit}GB，影片轉音訊功能已停用。我們建議使用 Firefox 或 Safari 處理此大小的檔案，因為它們的限制較少。",
-		"external_warning": {
-			"title": "外部伺服器警告",
-			"text": "如果你選擇轉換為影片格式，這些檔案將被上傳到外部伺服器進行轉換。是否繼續？",
-			"yes": "是",
-			"no": "否"
-		},
 		"panel": {
 			"convert_all": "全部轉換",
 			"download_all": "下載全部",
@@ -90,29 +84,7 @@
 			"worker_timeout": "{type}轉換器初始化時間超出預期，請再等待一會兒或重新整理頁面。",
 			"audio": "音訊",
 			"doc": "文件",
-			"image": "圖片",
-			"vertd": {
-				"server": "你在做什麼...？你應該執行 vertd 伺服器！",
-				"details": {
-					"view": "檢視錯誤詳情",
-					"body": "如果你按下提交，<b>你的影片也會被附加</b>在錯誤日誌旁邊，日誌會自動報告給我們審核。以下資訊是我們自動接收的日誌：",
-					"footer": "此資訊僅用於故障排除，絕不會被分享。檢視我們的[privacy_link]隱私權政策[/privacy_link]以了解更多詳情。",
-					"job_id": "<b>任務 ID：</b>{jobId}",
-					"from": "<b>來源格式：</b>{from}",
-					"to": "<b>目標格式：</b>{to}",
-					"error_message": "<b>錯誤訊息：</b>[view_link]檢視錯誤日誌[/view_link]",
-					"close": "關閉"
-				},
-				"generic": {
-					"view": "檢視錯誤詳情",
-					"body": "嘗試轉換影片時發生錯誤。你想將此影片提交給開發者以協助修復此錯誤嗎？只會傳送你的影片檔案，不會上傳任何識別碼。",
-					"title": "影片轉換錯誤",
-					"yes": "提交影片",
-					"no": "不提交"
-				},
-				"failed_to_keep": "無法在伺服器上保留影片：{error}",
-				"not_found": "未找到 vertd 執行個體來開始影片轉換。請確保執行個體 URL 設定正確。"
-			}
+			"image": "圖片"
 		}
 	},
 	"settings": {
@@ -166,37 +138,6 @@
 				"format": "檔案名稱格式",
 				"description": "這將決定下載時的檔案名稱，<b>不包括副檔名。</b>你可以在格式中使用以下範本，它們將被替換為相關資訊：<b>%name%</b>表示原始檔案名稱，<b>%extension%</b>表示原始副檔名，<b>%date%</b>表示檔案轉換時的日期字串。",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "影片轉換",
-			"status": "狀態：",
-			"loading": "載入中...",
-			"available": "可用（提交 ID {commitId}）",
-			"unavailable": "不可用（URL 正確嗎？）",
-			"description": {
-				"main": "<code>vertd</code>專案是 FFmpeg 的伺服器包裝器。這允許你透過 {app} 網頁介面方便地轉換影片，同時仍能利用 GPU 的強大效能以儘可能快的速度完成轉換。",
-				"info": "我們為你提供了一個公共執行個體以方便使用，但如果你知道如何操作，在自己的電腦或伺服器上託管也很容易。你可以在[vertd_link]這裡[/vertd_link]下載伺服器二進位檔案 - 設定程序將來會變得更簡單，敬請期待！"
-			},
-			"instance": {
-				"custom": "自訂",
-				"label": "執行個體",
-				"url_placeholder": "例如：http://localhost:24153",
-				"auto": "自動（建議）",
-				"eu": "德國法爾肯施泰因",
-				"us": "美國華盛頓"
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "非常慢",
-					"slower": "較慢",
-					"slow": "慢",
-					"medium": "中等",
-					"fast": "快",
-					"ultra_fast": "超快"
-				},
-				"label": "轉換速度",
-				"description": "這描述了速度和品質之間的權衡。速度越快品質越低，但完成工作的速度更快。"
 			}
 		},
 		"privacy": {

@@ -1,18 +1,26 @@
 services:
-    vert:
-        container_name: vert
-        image: ghcr.io/vert-sh/vert:latest
+    web:
+        image: chrysalis-web:local
         build:
             context: .
             args:
-                PUB_HOSTNAME: ${PUB_HOSTNAME:-localhost:5173}
-                PUB_PLAUSIBLE_URL: ${PUB_PLAUSIBLE_URL:-}
-                PUB_ENV: ${PUB_ENV:-production}
-                PUB_DISABLE_ALL_EXTERNAL_REQUESTS: ${PUB_DISABLE_ALL_EXTERNAL_REQUESTS:-false}
-                PUB_VERTD_URL: ${PUB_VERTD_URL:-}
-                PUB_DONATION_URL: ${PUB_DONATION_URL:-}
-                PUB_STRIPE_KEY: ${PUB_STRIPE_KEY:-}
-                PUB_DISABLE_FAILURE_BLOCKS: ${PUB_DISABLE_FAILURE_BLOCKS:-false}
+                PUB_ENV: production
+                PUB_WORKER_URL: /worker
+                PUB_DISABLE_FAILURE_BLOCKS: ${PUB_DISABLE_FAILURE_BLOCKS:-true}
+        environment:
+            WORKER_ADDRESS: worker:8080
+            WORKER_TOKEN: ${WORKER_TOKEN:?set WORKER_TOKEN in .env to a long random string}
         restart: unless-stopped
         ports:
             - ${PORT:-3000}:80
+        depends_on:
+            - worker
+
+    # Not published: only the web container talks to it.
+    worker:
+        image: chrysalis-worker:local
+        build: ./worker
+        environment:
+            WORKER_TOKEN: ${WORKER_TOKEN:?set WORKER_TOKEN in .env to a long random string}
+        init: true
+        restart: unless-stopped

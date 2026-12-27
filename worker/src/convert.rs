@@ -6,11 +6,14 @@
 //! - PDF input goes through poppler (`pdftoppm` for images, `pdftotext` for text).
 
 use anyhow::{bail, Context, Result};
-use std::{path::Path, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 use tokio::process::Command;
 
 /// Hard limit on one conversion, so a stuck office process can't hang the worker.
-pub const JOB_TIMEOUT: Duration = Duration::from_secs(180);
+pub const JOB_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Inputs LibreOffice can read.
 pub const OFFICE_INPUTS: &[&str] = &[
@@ -57,8 +60,9 @@ fn is_pdf(path: &Path) -> bool {
     path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
 }
 
-/// Convert `input` to `output_ext` inside `workdir`. Returns the output path.
-pub async fn convert(input: &Path, output_ext: &str, workdir: &Path) -> Result<std::path::PathBuf> {
+/// Convert `input` to `output_ext` inside `workdir`. Returns the
+/// output files: usually one, several for PDF pages and spreadsheet sheets.
+pub async fn convert(input: &Path, output_ext: &str, workdir: &Path) -> Result<Vec<PathBuf>> {
     let input_ext = input
         .extension()
         .and_then(|e| e.to_str())
@@ -70,7 +74,7 @@ pub async fn convert(input: &Path, output_ext: &str, workdir: &Path) -> Result<s
     }
 }
 
-async fn office(input: &Path, output_ext: &str, workdir: &Path) -> Result<std::path::PathBuf> {
+async fn office(input: &Path, output_ext: &str, workdir: &Path) -> Result<Vec<PathBuf>> {
     let soffice = soffice_path();
     let profile = workdir.join("lo-profile");
     let profile_url = format!("file:///{}", profile.to_string_lossy().replace('\\', "/"));
@@ -87,8 +91,20 @@ async fn office(input: &Path, output_ext: &str, workdir: &Path) -> Result<std::p
         };
         cmd.arg(format!("--infilter={filter}"));
     }
+    let input_ext = input.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    // Without this, HTML opens in Writer/Web, which can't export Word formats.
+    if matches!(input_ext.as_str(), "html" | "htm") && output_ext != "pdf" {
+        cmd.arg("--infilter=HTML (StarWriter)");
+    }
+    // The last filter option (-1) writes every sheet, not just the first.
+    let all_sheets = output_ext == "csv" && matches!(input_ext.as_str(), "xls" | "xlsx" | "ods");
+    let filter = if all_sheets {
+        "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1"
+    } else {
+        output_ext
+    };
     let mut child = cmd
-        .args(["--convert-to", output_ext, "--outdir"])
+        .args(["--convert-to", filter, "--outdir"])
         .arg(workdir)
         .arg(input)
         .kill_on_drop(true)
@@ -106,36 +122,63 @@ async fn office(input: &Path, output_ext: &str, workdir: &Path) -> Result<std::p
         bail!("LibreOffice exited with {status}");
     }
 
+    if all_sheets {
+        return outputs(workdir, "input-", "csv");
+    }
     let stem = input.file_stem().context("input has no name")?;
     let produced = workdir.join(format!("{}.{}", stem.to_string_lossy(), output_ext));
     if !produced.exists() {
         bail!("LibreOffice did not produce {}", produced.display());
     }
-    Ok(produced)
+    Ok(vec![produced])
 }
 
-async fn pdf_to_image(input: &Path, output_ext: &str, workdir: &Path) -> Result<std::path::PathBuf> {
-    // First page only, for a single output file. Multi-page output is not supported yet.
+/// Files in `dir` named `<prefix>…<ext>`, sorted by name.
+fn outputs(dir: &Path, prefix: &str, ext: &str) -> Result<Vec<PathBuf>> {
+    let mut found: Vec<PathBuf> = std::fs::read_dir(dir)?
+        .filter_map(|e| Some(e.ok()?.path()))
+        .filter(|p| {
+            p.extension().is_some_and(|e| e == ext)
+                && p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(prefix))
+        })
+        .collect();
+    if found.is_empty() {
+        bail!("the converter produced no .{ext} files");
+    }
+    found.sort();
+    Ok(found)
+}
+
+/// Pack several results into one uncompressed zip for the trip back.
+pub fn zip_files(files: &[PathBuf], target: &Path) -> Result<()> {
+    let mut zip = zip::ZipWriter::new(std::fs::File::create(target)?);
+    let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for path in files {
+        let name = path.file_name().and_then(|n| n.to_str()).context("bad result name")?;
+        let name = name.strip_prefix("input-").unwrap_or(name);
+        zip.start_file(name, options)?;
+        std::io::copy(&mut std::fs::File::open(path)?, &mut zip)?;
+    }
+    zip.finish()?;
+    Ok(())
+}
+
+async fn pdf_to_image(input: &Path, output_ext: &str, workdir: &Path) -> Result<Vec<PathBuf>> {
     let prefix = workdir.join("page");
     let mut cmd = Command::new("pdftoppm");
-    // 300 DPI, PNG by default: no lossy step. JPG is only written when asked for.
-    cmd.args(["-r", "300", "-f", "1", "-l", "1"]);
+    cmd.args(["-r", "200"]);
     cmd.arg(if output_ext == "jpg" { "-jpeg" } else { "-png" });
-    cmd.arg("-singlefile").arg(input).arg(&prefix);
+    cmd.arg(input).arg(&prefix);
     run_with_timeout(cmd, "pdftoppm").await?;
-    let produced = workdir.join(format!("page.{output_ext}"));
-    if !produced.exists() {
-        bail!("pdftoppm did not produce an image");
-    }
-    Ok(produced)
+    outputs(workdir, "page-", output_ext)
 }
 
-async fn pdf_to_text(input: &Path, workdir: &Path) -> Result<std::path::PathBuf> {
+async fn pdf_to_text(input: &Path, workdir: &Path) -> Result<Vec<PathBuf>> {
     let out = workdir.join("text.txt");
     let mut cmd = Command::new("pdftotext");
     cmd.arg(input).arg(&out);
     run_with_timeout(cmd, "pdftotext").await?;
-    Ok(out)
+    Ok(vec![out])
 }
 
 async fn run_with_timeout(mut cmd: Command, name: &str) -> Result<()> {
@@ -158,7 +201,14 @@ async fn run_with_timeout(mut cmd: Command, name: &str) -> Result<()> {
 /// LibreOffice's command. Set `SOFFICE` to override, otherwise the default install path is used.
 fn soffice_path() -> String {
     std::env::var("SOFFICE").unwrap_or_else(|_| {
-        "C:/Program Files/LibreOffice/program/soffice.exe".to_string()
+        if cfg!(windows) {
+            "C:/Program Files/LibreOffice/program/soffice.exe"
+        } else if cfg!(target_os = "macos") {
+            "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+        } else {
+            "soffice"
+        }
+        .to_string()
     })
 }
 

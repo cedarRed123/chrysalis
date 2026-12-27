@@ -23,6 +23,7 @@
 	import Logo from "../../visual/svg/Logo.svelte";
 	import { beforeNavigate } from "$app/navigation";
 	import { resolve } from "$app/paths";
+	import { appPath, base } from "#lib/util/base";
 	import Tooltip from "#lib/components/visual/Tooltip.svelte";
 	import { m } from "#lib/paraglide/messages";
 
@@ -71,7 +72,7 @@
 	const linkRects = $derived(links.map((l) => l.getBoundingClientRect()));
 
 	const selectedIndex = $derived(
-		items.findIndex((i) => i.activeMatch(page.url.pathname)),
+		items.findIndex((i) => i.activeMatch(appPath(page.url.pathname))),
 	);
 
 	const isSecretPage = $derived(selectedIndex === -1);
@@ -88,10 +89,10 @@
 
 	beforeNavigate((e) => {
 		const oldIndex = items.findIndex((i) =>
-			i.activeMatch(e.from?.url.pathname || ""),
+			i.activeMatch(appPath(e.from?.url.pathname || "")),
 		);
 		const newIndex = items.findIndex((i) =>
-			i.activeMatch(e.to?.url.pathname || ""),
+			i.activeMatch(appPath(e.to?.url.pathname || "")),
 		);
 		if (newIndex < oldIndex) {
 			goingLeft.set(true);
@@ -105,13 +106,13 @@
 	{@const Icon = item.icon}
 	<a
 		bind:this={links[index]}
-		href={item.url}
+		href={base + item.url}
 		aria-label={item.name}
 		class={clsx(
 			"relative z-10 flex h-full min-w-16 flex-1 items-center justify-center gap-3 overflow-hidden rounded-xl md:min-w-32",
 			{
 				"bg-panel-highlight":
-					item.activeMatch(page.url.pathname) && !browser,
+					item.activeMatch(appPath(page.url.pathname)) && !browser,
 			},
 		)}
 		draggable={false}

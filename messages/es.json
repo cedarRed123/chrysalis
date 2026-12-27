@@ -46,12 +46,6 @@
 		}
 	},
 	"convert": {
-		"external_warning": {
-			"title": "Advertencia del servidor externo",
-			"text": "Si eliges convertir a un formato de video, esos archivos se cargarán en un servidor externo para convertirlos. ¿Quieres continuar?",
-			"yes": "Sí",
-			"no": "No"
-		},
 		"panel": {
 			"convert_all": "Convertir todo",
 			"download_all": "Comprimir todo",
@@ -86,28 +80,7 @@
 			"audio": "audio",
 			"doc": "documento",
 			"image": "imagen",
-			"format_output_only": "Actualmente, este formato solo se puede utilizar como salida (convertido a), no como entrada.",
-			"vertd": {
-				"details": {
-					"view": "Ver detalles del error",
-					"body": "Si pulsas enviar, <b>tu vídeo también se adjuntará</b> junto con el registro de errores, que siempre se nos envía para su revisión. La siguiente información es el registro que recibimos automáticamente:",
-					"footer": "Esta información solo se utilizará para solucionar problemas y nunca se compartirá. Consulte nuestra [privacy_link]política de privacidad[/privacy_link] para obtener más detalles.",
-					"job_id": "<b>ID de la tarea:</b> {jobId}",
-					"from": "<b>Desde formato:</b> {from}",
-					"to": "<b>Para formatear:</b> {to}",
-					"error_message": "<b>Mensaje de error:</b> [view_link]Ver registros de errores[/view_link]",
-					"close": "Cerrar"
-				},
-				"generic": {
-					"body": "Se produjo un error al intentar convertir su video. ¿Le gustaría enviar este video a los desarrolladores para ayudar a corregir este error? Sólo se enviará su archivo de vídeo. No se cargarán identificadores.",
-					"view": "Ver detalles del error",
-					"title": "Error de conversión de vídeo",
-					"yes": "Enviar vídeo",
-					"no": "No enviar"
-				},
-				"failed_to_keep": "No se pudo mantener el video en el servidor: {error}",
-				"ratelimit": "La conversión de tu vídeo, {filename}, ha fallado varias veces. Para evitar la sobrecarga del servidor, se han bloqueado temporalmente los nuevos intentos de conversión de este archivo. Inténtalo de nuevo más tarde."
-			}
+			"format_output_only": "Actualmente, este formato solo se puede utilizar como salida (convertido a), no como entrada."
 		},
 		"archive_file": {
 			"audio": "audio",
@@ -171,37 +144,6 @@
 				"description": "Esto va a determinar el nombre del archivo al ser descargado <b>sin incluir la extensión</b>. Puedes poner las siguientes plantillas en el formato, las cuales serán reemplazadas con la información que les corresponde: <b>%name%</b> para el nombre original, <b>%extension%</b> para la extensión original del archivo y <b>%date%</b> para la fecha de cuando el archivo fue convertido.",
 				"format": "Formato del nombre de archivo",
 				"placeholder": "{app}_%name%"
-			}
-		},
-		"vertd": {
-			"title": "Conversión de vídeo",
-			"status": "estado:",
-			"loading": "cargando...",
-			"available": "disponible, id del commit {commitId}",
-			"unavailable": "no disponible (¿has comprobado la url?)",
-			"description": {
-				"main": "<code>vertd</code> es un proyecto que actúa como un servidor intermediario (\"wrapper\") para FFmpeg. Permite convertir vídeos sin dejar de lado la conveniente interfaz web de {app} y, a la vez, aprovecha la potencia de tu GPU para hacerlo lo más rápido posible.",
-				"info": "Alojamos una instancia pública para tu conveniencia, pero es bastante fácil alojar una propia en tu PC o servidor si sabes lo que estás haciendo. Puedes descargar los binarios del servidor [vertd_link]aquí[/vertd_link]. ¡El proceso de instalación será más fácil en el futuro, así que mantente atento!"
-			},
-			"instance": {
-				"custom": "Personalizado",
-				"label": "Instancia",
-				"url_placeholder": "Ejemplo: http://localhost:24153",
-				"auto": "Automático (recomendado)",
-				"eu": "Falkenstein, Alemania",
-				"us": "Washington, EE. UU."
-			},
-			"conversion_speed": {
-				"speeds": {
-					"very_slow": "Extremadamente lento",
-					"slower": "Muy lento",
-					"slow": "Lento",
-					"medium": "Medio",
-					"fast": "Rápido",
-					"ultra_fast": "Súper rápido"
-				},
-				"label": "Velocidad de conversión",
-				"description": "Esto describe el equilibrio entre velocidad y calidad. Velocidades más rápidas resultarán en una calidad más baja, pero harán el trabajo más rápido."
 			}
 		},
 		"privacy": {

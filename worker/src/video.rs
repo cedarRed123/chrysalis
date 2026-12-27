@@ -61,6 +61,7 @@ pub async fn probe_duration(input: &Path) -> Result<f64> {
     let out = Command::new("ffprobe")
         .args(["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0"])
         .arg(input)
+        .kill_on_drop(true)
         .output()
         .await
         .context("could not run ffprobe (is it on PATH?)")?;
@@ -85,7 +86,7 @@ pub async fn compress_to_size(job: &Job) -> Result<Outcome> {
 
     let mut last_size = 0u64;
     for attempt in 1..=MAX_ATTEMPTS {
-        encode_two_pass(&job.input, &job.output, &passlog, kbps).await?;
+        encode(&job.input, &job.output, &passlog, kbps).await?;
         last_size = tokio::fs::metadata(&job.output).await?.len();
         if last_size <= job.target_bytes {
             return Ok(Outcome { output_bytes: last_size, video_kbps: kbps, attempts: attempt });
@@ -107,36 +108,59 @@ pub async fn compress_to_size(job: &Job) -> Result<Outcome> {
     )
 }
 
-async fn encode_two_pass(input: &Path, output: &Path, passlog: &Path, video_kbps: u64) -> Result<()> {
+async fn encode(input: &Path, output: &Path, passlog: &Path, video_kbps: u64) -> Result<()> {
+    let ext = output.extension().and_then(|e| e.to_str()).unwrap_or("mp4");
+    let (vcodec, acodec, format) = match ext {
+        "webm" => ("libvpx-vp9", "libopus", "webm"),
+        "mkv" => ("libx264", "aac", "matroska"),
+        "mov" => ("libx264", "aac", "mov"),
+        "avi" => ("libx264", "aac", "avi"),
+        _ => ("libx264", "aac", "mp4"),
+    };
+    let speed: &[&str] = if vcodec == "libx264" {
+        &["-preset", "medium"]
+    } else {
+        &["-deadline", "realtime", "-cpu-used", "7", "-row-mt", "1"]
+    };
     let bitrate = format!("{video_kbps}k");
     let maxrate = format!("{}k", video_kbps * 12 / 10);
     let bufsize = format!("{}k", video_kbps * 2);
     let passlog_s = passlog.to_string_lossy().to_string();
 
+    // Fast VP9 has no two-pass mode; the retry loop above corrects its misses.
+    let two_pass = vcodec == "libx264";
+    if two_pass {
     // Pass 1: analysis only, no audio, discarded output.
     let status = Command::new("ffmpeg")
         .args(["-y", "-v", "error", "-i"])
         .arg(input)
-        .args(["-c:v", "libx264", "-preset", "medium", "-b:v", &bitrate])
+        .args(["-c:v", vcodec, "-b:v", &bitrate, "-pix_fmt", "yuv420p"])
+        .args(["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"])
+        .args(speed)
         .args(["-maxrate", &maxrate, "-bufsize", &bufsize])
         .args(["-pass", "1", "-passlogfile", &passlog_s, "-an", "-f", "null", "-"])
+        .kill_on_drop(true)
         .status()
         .await
         .context("could not run ffmpeg (is it on PATH?)")?;
     if !status.success() {
         bail!("ffmpeg pass 1 failed");
     }
+    }
 
     // Pass 2: the real output.
     let status = Command::new("ffmpeg")
         .args(["-y", "-v", "error", "-i"])
         .arg(input)
-        .args(["-c:v", "libx264", "-preset", "medium", "-b:v", &bitrate])
+        .args(["-c:v", vcodec, "-b:v", &bitrate, "-pix_fmt", "yuv420p"])
+        .args(["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"])
+        .args(speed)
         .args(["-maxrate", &maxrate, "-bufsize", &bufsize])
-        .args(["-pass", "2", "-passlogfile", &passlog_s])
-        .args(["-c:a", "aac", "-b:a", &format!("{AUDIO_KBPS}k")])
-        .args(["-movflags", "+faststart", "-f", "mp4"])
+        .args(if two_pass { vec!["-pass", "2", "-passlogfile", &passlog_s] } else { vec![] })
+        .args(["-c:a", acodec, "-b:a", &format!("{AUDIO_KBPS}k")])
+        .args(["-f", format])
         .arg(output)
+        .kill_on_drop(true)
         .status()
         .await
         .context("could not run ffmpeg (is it on PATH?)")?;

@@ -66,9 +66,3 @@ jobs:
                   cache-to: type=gha,mode=max
                   build-args: |
                       PUB_ENV=production
-                      PUB_HOSTNAME=${{ vars.PUB_HOSTNAME || '' }}
-                      PUB_PLAUSIBLE_URL=${{ vars.PUB_PLAUSIBLE_URL || '' }}
-                      PUB_VERTD_URL=
-                      PUB_DISABLE_ALL_EXTERNAL_REQUESTS=false
-                      PUB_DONATION_URL=
-                      PUB_STRIPE_KEY=

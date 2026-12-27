@@ -52,7 +52,6 @@
 			"extracted": "{filename} arşivinden {extract_count} dosya çıkarıldı. {ignore_count} öğe yoksayıldı.",
 			"detected": "{filename} içinde {type} dosyası algılandı.",
 			"detected_sequence": "{filename} içinde {sequence} dizisi algılandı.",
-			"sequence_dash": "DASH medyası",
 			"audio": "ses",
 			"video": "video",
 			"doc": "belge",
@@ -68,13 +67,6 @@
 			"transparency": "Şeffaflık"
 		},
 		"large_file_warning": "Tarayıcı / cihaz kısıtlamaları nedeniyle, '{filename}' dosyası {limit}GB'dan daha büyük olduğundan videodan sese dönüştürme devre dışı bırakıldı. Bu boyuttaki dosyalar için daha az kısıtlamaya sahip olan Firefox veya Safari kullanmanızı öneririz.",
-		"external_warning": {
-			"title": "Harici sunucu uyarısı",
-			"text": "'{filename}' dosyasını mevcut ayarlarıyla dönüştürmek yerel olarak desteklenmemektedir ve sunucu tarafında işlem gerektirir. Devam etmek istiyor musunuz?",
-			"yes": "Evet",
-			"no": "Hayır",
-			"dont_show_again": "Bir daha gösterme"
-		},
 		"slow_conversion": {
 			"title": "Dönüştürme biraz zaman alabilir",
 			"device_body": "Cihazınız '{filename}' dosyasını yerel olarak dönüştürürken yavaş kalabilir. Yerel dönüştürmeyi denemeye devam edebilirsiniz ancak sunucuda dönüştürmeye geçmek daha iyi sonuç verebilir.",
@@ -100,19 +92,14 @@
 			"no_results": "Aramanızla eşleşen format bulunamadı",
 			"fallback": "Kullanılabilir kategoriler ve formatlar yüklenirken bir hata oluştu, tümü gösteriliyor.",
 			"disabled": {
-				"no_converter": "{from} formatından {to} formatına uyumlu bir dönüştürücü bulunamadı.",
-				"vertd_size_limit": "Dosya boyutu seçilen vertd sunucusu için çok büyük olduğundan bu dosya bu formata dönüştürülemiyor."
+				"no_converter": "{from} formatından {to} formatına uyumlu bir dönüştürücü bulunamadı."
 			}
 		},
 		"settings": {
 			"settings": "Ayarlar",
 			"title": "Dosya dönüştürme ayarları",
-			"badge": {
-				"text": "BETA"
-			},
 			"description": "Dönüştürme ayarları düzenlenen:",
 			"all_files": "tüm dosyalar",
-			"file_id": "Dosya ID: {id}",
 			"engines": {
 				"auto": "Otomatik",
 				"magick_x64": "64-bit",
@@ -122,7 +109,6 @@
 			},
 			"cancel": "İptal",
 			"apply": "Uygula",
-			"none": "Bu format için ayar bulunmuyor.",
 			"tabs": {
 				"converter": "Dönüştürücü",
 				"general": "Genel",
@@ -257,32 +243,7 @@
 			"doc": "belge",
 			"image": "görsel",
 			"video": "video",
-			"unknown": "bilinmeyen",
-			"vertd": {
-				"server": "Ne yapıyorsun..? vertd sunucusunu çalıştırman gerekiyordu!",
-				"not_found": "Video dönüştürme işlemini başlatmak için vertd örneği bulunamadı. Sunucu URL’sinin doğru ayarlandığından emin misiniz?",
-				"ratelimit": "'{filename}' videonuz birkaç kez dönüştürülemedi. Sunucu aşırı yüklenmesini önlemek için, bu dosya için daha fazla dönüştürme denemesi geçici olarak engellendi. Lütfen daha sonra tekrar deneyin.",
-				"file_too_large": "'{filename}' dosyası <b>{fileSize}</b> boyutunda, ancak seçilen vertd sunucusu yalnızca <b>{limit}</b> boyutuna kadar olan dosyaları destekliyor.\n Daha küçük bir dosya veya farklı bir format kullanmayı deneyin ya da Ayarlar'dan vertd sunucunuzu değiştirin.",
-				"failed_to_keep": "Video sunucuda tutulamadı: {error}",
-				"retry": "İşlemin başarısız sonlanması nedeniyle '{filename}' video dönüştürmesi farklı ayarlarla yeniden deneniyor. Bu işlem normalden uzun sürebilir.",
-				"generic": {
-					"title": "Video dönüştürme hatası",
-					"view": "Hata ayrıntılarını görüntüle",
-					"body": "Videonuz dönüştürülmeye çalışılırken bir hata oluştu. Hatayı düzeltmeye yardımcı olmak için videoyu geliştiricilere göndermek ister misiniz? Yalnızca video dosyası gönderilecektir. Hiçbir kimlik bilgisi yüklenmeyecektir.",
-					"yes": "Videoyu gönder",
-					"no": "Gönderme"
-				},
-				"details": {
-					"view": "Hata ayrıntılarını görüntüle",
-					"body": "Gönder'e basarsanız, incelememiz için bize bildirilen hata kaydıyla birlikte <b>videonuz da eklenecektir</b>. Aşağıdaki bilgiler otomatik olarak aldığımız hata kaydıdır:",
-					"footer": "Bu bilgiler yalnızca sorun giderme amacıyla kullanılacak ve asla paylaşılmayacaktır. Daha fazla ayrıntı için [privacy_link]gizlilik politikamıza[/privacy_link] göz atın.",
-					"close": "Kapat",
-					"job_id": "<b>İş ID:</b> {jobId}",
-					"from": "<b>Kaynak format:</b> {from}",
-					"to": "<b>Hedef format:</b> {to}",
-					"error_message": "<b>Hata mesajı:</b> [view_link]Hata kayıtlarını görüntüle[/view_link]"
-				}
-			}
+			"unknown": "bilinmeyen"
 		}
 	},
 	"settings": {
@@ -346,43 +307,6 @@
 				"images": "Görsel (%)"
 			}
 		},
-		"vertd": {
-			"title": "Video dönüştürme",
-			"status": "durum:",
-			"loading": "yükleniyor...",
-			"available": "kullanılabilir",
-			"unavailable": "uygun değil (url doğru mu?)",
-			"description": {
-				"main": "{app}, videoları tarayıcınızda yerel olarak işleyerek güvenli bir şekilde dönüştürür; ancak bazı özel dönüştürmeler bir <code>vertd</code> sunucusuna bağlanmayı ve kullanmayı gerektirebilir. <code>vertd</code>, {app}'in web arayüzünün kullanım kolaylığını korurken, tarayıcınızın dönüştürme sınırlarına takılmadan sunucunun ekran kartını (GPU) kullanarak videoları dönüştürmenize olanak tanır.",
-				"info": "Kolaylık sağlaması açısından herkese açık bir vertd sunucusu sağlıyoruz, ancak nasıl yapılacağını biliyorsanız kendi bilgisayarınızda veya sunucunuzda kendi sunucunuzu barındırmak oldukça kolaydır.",
-				"more": "[vertd_link]Daha fazla bilgi edinin[/vertd_link]"
-			},
-			"instance": {
-				"label": "Sunucu",
-				"url_placeholder": "Örneğin: http://localhost:24153",
-				"auto": "Otomatik (önerilen)",
-				"eu": "Falkenstein, Germany",
-				"us": "Washington, USA",
-				"custom": "Özel"
-			},
-			"custom_headers": {
-				"label": "Özel başlıklar",
-				"description": "vertd sunucusuna yapılan her istekle birlikte gönderilecek özel başlıklar ekleyin; bu başlıklar kimlik doğrulama veya diğer amaçlar için kullanılabilir (her satıra bir adet).",
-				"placeholder": "Header-Name: Header Value"
-			},
-			"conversion_speed": {
-				"label": "Dönüştürme hızı",
-				"description": "Bu ayar, hız ve kalite arasındaki dengeyi belirlemenizi sağlar. Yüksek hızlar, düşük kaliteye neden olur ancak işlem daha hızlı tamamlanır.",
-				"speeds": {
-					"very_slow": "En Yavaş",
-					"slower": "Daha Yavaş",
-					"slow": "Yavaş",
-					"medium": "Orta",
-					"fast": "Hızlı",
-					"ultra_fast": "En Hızlı"
-				}
-			}
-		},
 		"privacy": {
 			"title": "Gizlilik & kişisel veriler",
 			"cache": {
@@ -432,7 +356,6 @@
 				"platform": "Platform",
 				"screen": "Ekran",
 				"environment": "Ortam",
-				"external_requests": "Harici istekler",
 				"enabled": "Etkin",
 				"disabled": "Devre dışı"
 			},
@@ -526,9 +449,7 @@
 			"ffmpeg_mt_unavailable": "Çok iş parçacıklı FFmpeg bu tarayıcıda kullanılamıyor, tek iş parçacıklı sürüme geçiliyor. Dönüştürmeler daha yavaş olabilir."
 		},
 		"sw": {
-			"reload_success": "Belirli özelliklerin çalışması için gerekli olan çapraz kaynak izolasyonunu (cross-origin isolation) etkinleştirmek amacıyla sayfanız otomatik olarak yeniden yüklendi.",
-			"reload_error": "Belirli özelliklerin çalışması için gerekli olan çapraz kaynak izolasyonunu etkinleştirmek amacıyla sayfanız otomatik olarak yeniden yüklendi ancak başarıyla etkinleştirilemedi. Bazı özellikler beklendiği gibi çalışmayabilir. Tarayıcı önbelleğinizi temizlemeyi (CTRL/CMD+SHIFT+R) ve sayfayı yeniden yüklemeyi deneyin.",
-			"not_isolated": "Belirli özelliklerin çalışması için gerekli olan çapraz kaynak izolasyonu etkin değil. Bazı özellikler beklendiği gibi çalışmayabilir. Tarayıcı önbelleğinizi temizlemeyi (CTRL/CMD+SHIFT+R) ve sayfayı yeniden yüklemeyi deneyin."
+			"reload_error": "Belirli özelliklerin çalışması için gerekli olan çapraz kaynak izolasyonunu etkinleştirmek amacıyla sayfanız otomatik olarak yeniden yüklendi ancak başarıyla etkinleştirilemedi. Bazı özellikler beklendiği gibi çalışmayabilir. Tarayıcı önbelleğinizi temizlemeyi (CTRL/CMD+SHIFT+R) ve sayfayı yeniden yüklemeyi deneyin."
 		}
 	},
 	"privacy": {

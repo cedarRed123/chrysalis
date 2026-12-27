@@ -11,7 +11,7 @@ import { browser } from "$app/env";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { FormatInfo, formatDuration } from "../../converter.svelte";
 import { applyPriorities } from "../../priority";
-import { videoFormats } from "../../vertd/vertd.svelte";
+import { videoFormats } from "../../video-formats";
 import { BaseFFmpegConverter } from "../ffmpeg.base.svelte";
 import { getCodecs, toArgs } from "../ffmpeg.codecs";
 import {
@@ -436,7 +436,12 @@ export class FFmpegConverter extends BaseFFmpegConverter {
 
 		// Lossless by default: copy the stream when the codec and container already fit.
 		// Lossy outputs without a user bitrate get a high default.
-		const streamCopy = canCopyAudio(inputFormat, outputFormat, isAlac, settings);
+		const streamCopy = canCopyAudio(
+			inputFormat,
+			outputFormat,
+			isAlac,
+			settings,
+		);
 		if (streamCopy) {
 			audioBitrateArgs = [];
 			this.log("stream copy: audio codec already matches the output");
@@ -485,8 +490,13 @@ const canCopyAudio = (
 	settings: ConversionSettings,
 ): boolean => {
 	if (isAlac) return false;
-	const empty = (v: unknown) => v === undefined || v === null || v === "" || v === "auto";
-	if (!(empty(settings.bitrate) && empty(settings.sampleRate) && empty(settings.channels)))
+	const empty = (v: unknown) =>
+		v === undefined || v === null || v === "" || v === "auto";
+	if (!(
+		empty(settings.bitrate) &&
+		empty(settings.sampleRate) &&
+		empty(settings.channels)
+	))
 		return false;
 	// same container, or ADTS AAC into M4A (the MP4 muxer adds the bitstream filter)
 	const sameContainer = inputFormat === outputFormat;

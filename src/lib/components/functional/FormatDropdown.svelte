@@ -21,8 +21,6 @@
 	import { log } from "#lib/util/logger.svelte";
 	import FancyInput from "./FancyInput.svelte";
 	import Tooltip from "../visual/Tooltip.svelte";
-	import { vertdSizeLimit } from "#lib/sections/settings/vertdSettings.svelte";
-	import { formatBytes } from "#lib/util/file";
 	import {
 		animatedImageFormats,
 		getCodecs,
@@ -163,19 +161,6 @@
 				),
 		);
 
-		const largeFile = compatible.some(
-			(converter) =>
-				converter.name === "vertd" &&
-				converter.isReady() &&
-				file.unavailableConverters[converter.name] ===
-					"vertd-size-limit",
-		);
-		if (largeFile)
-			return m["convert.dropdown.disabled.vertd_size_limit"]({
-				limit: formatBytes($vertdSizeLimit),
-				fileSize: formatBytes(file.size),
-			});
-
 		if (compatible.length === 0)
 			return m["convert.dropdown.disabled.no_converter"]({
 				from: file.from,
@@ -247,7 +232,6 @@
 		);
 
 		if (imageSequence) {
-			// TODO: image sequence -> video on vertd?
 			if (!cats.includes("video")) cats.push("video");
 		} else {
 			// handle special cases
@@ -777,63 +761,53 @@
 					>
 						{m["convert.archive_file.extract"]()}
 					</button>
-					{#if file.sequenceKind !== "dash"}
-						<!-- FIXME this is terrible -->
-						<div class="flex flex-col flex-wrap gap-1">
-							<!-- first row -->
-							<div class="flex items-center gap-3">
-								<div
-									class="flex h-full min-w-0 flex-1 items-center gap-2"
-								>
-									<FancyInput
-										type="checkbox"
-										bind:checked={imageSequence}
-									/>
-									<label
-										for="extract-sequence"
-										class="text-sm"
-									>
-										{m[
-											"convert.image_sequence.image_sequence"
-										]()}
-									</label>
-								</div>
-								<div class="w-[80px] shrink-0">
-									<FancyInput
-										thin
-										inputClass="!h-9 !text-xs"
-										type="number"
-										extension="FPS"
-										placeholder="15"
-										bind:value={imageSequenceFPS}
-										disabled={!imageSequence}
-									/>
-								</div>
+					<!-- FIXME this is terrible -->
+					<div class="flex flex-col flex-wrap gap-1">
+						<!-- first row -->
+						<div class="flex items-center gap-3">
+							<div
+								class="flex h-full min-w-0 flex-1 items-center gap-2"
+							>
+								<FancyInput
+									type="checkbox"
+									bind:checked={imageSequence}
+								/>
+								<label for="extract-sequence" class="text-sm">
+									{m[
+										"convert.image_sequence.image_sequence"
+									]()}
+								</label>
 							</div>
-
-							<!-- second row -->
-							<div class="flex items-center gap-3">
-								<div
-									class="flex h-full min-w-0 flex-1 items-center gap-2"
-								>
-									<FancyInput
-										type="checkbox"
-										bind:checked={imageSequenceTransparency}
-										disabled={!imageSequence}
-									/>
-									<label
-										for="extract-sequence"
-										class="text-sm"
-									>
-										{m[
-											"convert.image_sequence.transparency"
-										]()}
-									</label>
-								</div>
-								<!-- second thing -->
+							<div class="w-[80px] shrink-0">
+								<FancyInput
+									thin
+									inputClass="!h-9 !text-xs"
+									type="number"
+									extension="FPS"
+									placeholder="15"
+									bind:value={imageSequenceFPS}
+									disabled={!imageSequence}
+								/>
 							</div>
 						</div>
-					{/if}
+
+						<!-- second row -->
+						<div class="flex items-center gap-3">
+							<div
+								class="flex h-full min-w-0 flex-1 items-center gap-2"
+							>
+								<FancyInput
+									type="checkbox"
+									bind:checked={imageSequenceTransparency}
+									disabled={!imageSequence}
+								/>
+								<label for="extract-sequence" class="text-sm">
+									{m["convert.image_sequence.transparency"]()}
+								</label>
+							</div>
+							<!-- second thing -->
+						</div>
+					</div>
 					{#if file.sequenceKind === "frameSequence" && imageSequence && !forceHideSettings}
 						<div class="flex flex-col border-t border-separator">
 							<button

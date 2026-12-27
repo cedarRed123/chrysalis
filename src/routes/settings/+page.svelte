@@ -6,7 +6,6 @@
 	import { onMount } from "svelte";
 	import { m } from "#lib/paraglide/messages";
 	import { ToastManager } from "#lib/util/toast.svelte";
-	import { DISABLE_ALL_EXTERNAL_REQUESTS } from "#lib/util/consts";
 	import { readSettings } from "#lib/util/settings";
 
 	let settings = $state(Settings.Settings.instance.settings);
@@ -46,12 +45,8 @@
 	});
 
 	onMount(() => {
-		const parsedSettings = readSavedSettings();
-		if (parsedSettings) {
-			Settings.Settings.instance.settings = {
-				...Settings.Settings.instance.settings,
-				...parsedSettings,
-			};
+		if (readSavedSettings()) {
+			Settings.Settings.instance.load();
 			settings = Settings.Settings.instance.settings;
 		}
 	});
@@ -67,19 +62,13 @@
 		class="flex w-full max-w-[1280px] flex-col gap-4 p-4 md:flex-row md:px-4 md:py-0"
 	>
 		<div class="flex flex-1 flex-col gap-4">
-			<Settings.Conversion bind:settings />
-			{#if !DISABLE_ALL_EXTERNAL_REQUESTS}
-				<Settings.Vertd bind:settings />
-			{:else}
-				<Settings.Privacy bind:settings />
-			{/if}
+			<Settings.Processing bind:settings />
+			<Settings.Appearance />
 		</div>
 
 		<div class="flex flex-1 flex-col gap-4">
-			<Settings.Appearance />
-			{#if !DISABLE_ALL_EXTERNAL_REQUESTS}
-				<Settings.Privacy bind:settings />
-			{/if}
+			<Settings.Conversion bind:settings />
+			<Settings.Privacy bind:settings />
 		</div>
 	</div>
 </div>

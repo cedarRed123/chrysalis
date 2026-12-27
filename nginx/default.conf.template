@@ -1,0 +1,38 @@
+# Rendered by the nginx image at start; WORKER_ADDRESS and WORKER_TOKEN come from its environment.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    client_max_body_size 10M;
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+
+    # Conversions on the worker. Looked up per request, so the page also runs without one.
+    location ~ ^/worker/api/(office|transcode|fit)$ {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=30s;
+        set $worker "${WORKER_ADDRESS}";
+        client_max_body_size 0;
+        rewrite ^/worker(/.*)$ $1 break;
+        proxy_pass http://$worker;
+        proxy_set_header X-Worker-Token "${WORKER_TOKEN}";
+        proxy_max_temp_file_size 0;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+    
+    error_page 404 /index.html;
+}

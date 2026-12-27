@@ -25,3 +25,5 @@ vite.config.ts.timestamp-*
 
 testing
 worker/.worker-token-local
+worker/.worker-bind-local
+worker/target

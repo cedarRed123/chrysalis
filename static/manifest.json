@@ -2,7 +2,7 @@
 	"name": "Chrysalis",
 	"short_name": "Chrysalis",
 	"description": "A private file converter, based on VERT",
-	"start_url": "/",
+	"start_url": ".",
 	"display": "standalone",
 	"background_color": "#ffffff",
 	"theme_color": "#3DBE8F",

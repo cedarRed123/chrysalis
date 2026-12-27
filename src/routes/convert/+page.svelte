@@ -5,11 +5,7 @@
 	import Panel from "#lib/components/visual/Panel.svelte";
 	import ProgressBar from "#lib/components/visual/ProgressBar.svelte";
 	import Tooltip from "#lib/components/visual/Tooltip.svelte";
-	import {
-		categories,
-		categoryByConverter,
-		type ConverterCategory,
-	} from "#lib/converters";
+	import { categories, type ConverterCategory } from "#lib/converters";
 	import {
 		effects,
 		files,
@@ -33,16 +29,15 @@
 		ImageIcon,
 		ImageOffIcon,
 		RotateCwIcon,
+		SettingsIcon,
 		XIcon,
 	} from "@lucide/svelte";
 	import { m } from "#lib/paraglide/messages";
 	import { Settings } from "#lib/sections/settings/index.svelte";
 	import { MAX_ARRAY_BUFFER_SIZE } from "#lib/store/index.svelte";
 	import { GB } from "#lib/util/consts";
-	import { formatBytes } from "#lib/util/file";
 	import SettingsModal from "#lib/components/functional/popups/SettingsModal.svelte";
 	import { ToastManager } from "#lib/util/toast.svelte";
-	import { vertdSizeLimit } from "#lib/sections/settings/vertdSettings.svelte";
 	import clsx from "clsx";
 
 	const gradientColors: Record<ConverterCategory, string> = {
@@ -94,10 +89,7 @@
 
 	const getFileType = (file: VertFile): FileType => {
 		if (file.isZip()) return "archive";
-		return (
-			categoryByConverter[getCurrentConverter(file)?.name ?? ""] ??
-			"unknown"
-		);
+		return file.kind;
 	};
 
 	const getFileTypeLabel = (fileType: FileType): string => {
@@ -105,42 +97,6 @@
 	};
 
 	let processedFileIds = $state(new Set<string>());
-
-	$effect(() => {
-		const limit = $vertdSizeLimit;
-		for (const file of files.files) {
-			const exceedsLimit = file.size > limit;
-			const unavailable = file.unavailableConverters;
-			const shouldMarkUnavailable = exceedsLimit
-				? !unavailable["vertd"]
-				: unavailable["vertd"];
-
-			if (shouldMarkUnavailable) {
-				file.unavailableConverters = exceedsLimit
-					? { ...unavailable, vertd: "vertd-size-limit" }
-					: Object.fromEntries(
-							Object.entries(unavailable).filter(
-								([key]) => key !== "vertd",
-							),
-						);
-			}
-			if (exceedsLimit)
-				file.unavailableConverters["vertd"] = "vertd-size-limit";
-			else delete file.unavailableConverters["vertd"];
-
-			if (!exceedsLimit || file.vertdSizeWarningShown) continue;
-
-			file.vertdSizeWarningShown = true;
-			ToastManager.add({
-				type: "warning",
-				message: m["convert.errors.vertd.file_too_large"]({
-					filename: file.name,
-					fileSize: formatBytes(file.size),
-					limit: formatBytes(limit),
-				}),
-			});
-		}
-	});
 
 	const getCurrentConverter = (file: VertFile) => {
 		const converterName = file.conversionSettings.converter;
@@ -157,11 +113,7 @@
 			if (selectedConverter) return selectedConverter;
 		}
 
-		// prefer a usable (loaded) converter over one that still has to initialize
-		const readyConverter = availableConverters.find(
-			(c) => c.status === "ready" || c.status === "partially-ready",
-		);
-		return readyConverter ?? availableConverters[0];
+		return availableConverters[0];
 	};
 
 	$effect(() => {
@@ -173,8 +125,8 @@
 
 			const converter = getCurrentConverter(file);
 			if (!converter) return;
-			const category = categoryByConverter[converter.name];
-			if (!category) return;
+			const category = file.kind;
+			if (category === "unknown") return;
 
 			let targetFormat: string | undefined;
 
@@ -203,6 +155,15 @@
 					targetFormat = defaultFormat;
 				}
 			}
+
+			// office files are most often wanted as PDF
+			if (
+				!targetFormat &&
+				category === "doc" &&
+				file.from !== ".pdf" &&
+				file.hasAvailableConverter(file.from, ".pdf")
+			)
+				targetFormat = ".pdf";
 
 			// or use the first format the file can actually convert to
 			if (!targetFormat) {
@@ -233,8 +194,7 @@
 		// Set gradient color depending on the file types
 		const fileTypes = files.files
 			.map((file) => {
-				const category =
-					categoryByConverter[getCurrentConverter(file)?.name ?? ""];
+				const category = file.kind;
 				return file.isZip()
 					? gradientColors.archive
 					: category
@@ -260,8 +220,7 @@
 
 {#snippet fileItem(file: VertFile)}
 	{@const currentConverter = getCurrentConverter(file)}
-	{@const name = currentConverter?.name || "unknown"}
-	{@const category = categoryByConverter[name]}
+	{@const category = file.kind}
 	{@const fileType = getFileType(file)}
 	{@const Icon = fileTypeIcons[fileType]}
 	{@const isInitializing =
@@ -334,29 +293,16 @@
 			</button>
 		</div>
 		{#if !currentConverter}
-			{#if file.name.startsWith("vertd")}
-				<div
-					class="flex h-full flex-col justify-center text-center text-failure"
-				>
-					<p class="font-body font-bold">
-						{m["convert.errors.cant_convert"]()}
-					</p>
-					<p class="font-normal">
-						{m["convert.errors.vertd.server"]()}
-					</p>
-				</div>
-			{:else}
-				<div
-					class="flex h-full flex-col justify-center text-center text-failure"
-				>
-					<p class="font-body font-bold">
-						{m["convert.errors.cant_convert"]()}
-					</p>
-					<p class="font-normal">
-						{m["convert.errors.unsupported_format"]()}
-					</p>
-				</div>
-			{/if}
+			<div
+				class="flex h-full flex-col justify-center text-center text-failure"
+			>
+				<p class="font-body font-bold">
+					{m["convert.errors.cant_convert"]()}
+				</p>
+				<p class="font-normal">
+					{m["convert.errors.unsupported_format"]()}
+				</p>
+			</div>
 		{:else}
 			{@const formatInfo = currentConverter.supportedFormats.find(
 				(f) => f.name === file.from,
@@ -439,6 +385,7 @@
 								onselect={(option) =>
 									handleSelect(option, file)}
 								{file}
+								forceHideSettings
 							/>
 							<div
 								class="flex w-full items-center justify-between"
@@ -449,7 +396,7 @@
 								>
 									<button
 										class={clsx(
-											"btn h-14 w-14 p-0 text-black",
+											"btn h-12 w-12 p-0 text-black",
 											!$effects && "!scale-100",
 											fileTypeColors[fileType],
 										)}
@@ -465,7 +412,7 @@
 								>
 									<button
 										class={clsx(
-											"btn h-14 w-14 p-0",
+											"btn h-12 w-12 p-0",
 											!$effects && "!scale-100",
 										)}
 										onclick={file.download}
@@ -475,6 +422,16 @@
 									</button>
 								</Tooltip>
 							</div>
+							<button
+								class={clsx(
+									"btn h-10 w-full gap-2 p-0",
+									!$effects && "!scale-100",
+								)}
+								onclick={() => ($fileSettings = file)}
+							>
+								<SettingsIcon size="20" />
+								{m["convert.settings.settings"]()}
+							</button>
 						</div>
 					</div>
 				</div>

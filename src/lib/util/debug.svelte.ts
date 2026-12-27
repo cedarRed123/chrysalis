@@ -1,6 +1,6 @@
 import { converters } from "#lib/converters";
 import { m } from "#lib/paraglide/messages";
-import { DISABLE_ALL_EXTERNAL_REQUESTS, VERT_NAME } from "#lib/util/consts";
+import { VERT_NAME } from "#lib/util/consts";
 import {
 	formatLogLine,
 	error as logError,
@@ -86,8 +86,8 @@ export const CONVERTER_META: Record<
 		icon: FilmIcon,
 		accent: "bg-accent-purple",
 	},
-	vertd: {
-		category: "video",
+	worker: {
+		category: "server",
 		icon: ServerIcon,
 		accent: "bg-accent-red",
 	},
@@ -255,7 +255,6 @@ export function buildReport(systemInfo: SystemInfo): string {
 		`Cores: ${systemInfo.cores}`,
 		`Memory: ${systemInfo.memory}`,
 		`Screen: ${systemInfo.screen}`,
-		`External requests: ${DISABLE_ALL_EXTERNAL_REQUESTS ? "disabled" : "enabled"}`,
 		`Converters: ${getConverterList()
 			.map((c) => `${c.name}=${c.status}`)
 			.join(", ")}`,
