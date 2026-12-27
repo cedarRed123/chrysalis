@@ -34,6 +34,15 @@ import type {
 
 const LARGE_FILE = 2 * 1024 * 1024 * 1024; // 2GB
 const FILE_TYPE_HEADER_SIZE = 4100;
+const ZIP_BASED_FORMATS = new Set([
+	"docx",
+	"xlsx",
+	"pptx",
+	"odt",
+	"ods",
+	"odp",
+	"epub",
+]);
 
 type ServerWarningRequest = {
 	filename: string;
@@ -454,8 +463,12 @@ export class VertFile {
 			// TODO: apng can't be converted with magick-wasm - use another library for it
 			const detectedExtension = Object.hasOwn(forceKeep, fileExtension)
 				? forceKeep[fileExtension]
-				: isPngContainer &&
-					  (fileExtension === "png" || fileExtension === "apng")
+				: (isPngContainer &&
+							(fileExtension === "png" ||
+								fileExtension === "apng")) ||
+					  // these are zips inside; the short header can't always tell
+					  (this.fileType.ext === "zip" &&
+							ZIP_BASED_FORMATS.has(fileExtension))
 					? fileExtension
 					: (aliases[this.fileType.ext] ?? this.fileType.ext);
 			const expectedExtension = aliases[fileExtension] ?? fileExtension;
