@@ -1,0 +1,13 @@
+# A Chrysalis worker node, for Docker Compose, Dockge or Portainer.
+# Set these two in the stack's .env:
+#   WORKER_TOKEN=   the same token as the server
+#   BIND_ADDRESS=   this computer's address, as the server reaches it
+services:
+    worker:
+        image: ghcr.io/cedarred123/chrysalis-worker:latest
+        restart: unless-stopped
+        init: true
+        environment:
+            WORKER_TOKEN: ${WORKER_TOKEN:?set WORKER_TOKEN in .env}
+        ports:
+            - ${BIND_ADDRESS:?set BIND_ADDRESS in .env}:8080:8080

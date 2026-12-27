@@ -20,8 +20,12 @@ You need nginx, systemd, Python 3, ffmpeg, LibreOffice, poppler-utils, Bun and R
 
 ## Adding a worker node
 
-Run the worker on another computer with the same `WORKER_TOKEN` and a `WORKER_BIND`
-address the server can reach (Windows: `worker/start-worker.ps1`), then add that address in
-Settings, Processing. Files and the token travel over plain HTTP, so use a network you
+With Docker, Dockge or Portainer: use [worker-node.compose.yml](worker-node.compose.yml).
+Pulling the image again updates it.
+
+Without Docker: run the worker with the same `WORKER_TOKEN` and a `WORKER_BIND` address the
+server can reach (Windows: `worker/start-worker.ps1`).
+
+Then add the address in Settings, Processing. Files and the token travel over plain HTTP, so use a network you
 trust or a VPN such as WireGuard or Tailscale. "Needs update" means the node runs an older
 worker; its jobs go to the next one.
