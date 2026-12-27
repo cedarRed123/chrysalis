@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Run by hand. First turn on Pages with "GitHub Actions" as the source in the repo settings.
 on:
-    push:
-        branches: "main"
+    workflow_dispatch:
 
 jobs:
     build_site:
